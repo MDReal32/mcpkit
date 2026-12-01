@@ -4,6 +4,7 @@
   "projectType": "application",
   "implicitDependencies": [
     "usemcpkit-auth",
+    "usemcpkit-binary",
     "usemcpkit-core",
     "usemcpkit-credentials-form",
     "usemcpkit-execution",

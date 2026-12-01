@@ -22,6 +22,3 @@ pub const EXIT_FAILURE: i32 = 1;
 
 /// How often a running runner asks whether the update interval has passed; kept below it so a tick is never skipped.
 pub const AUTO_UPDATE_RECHECK_INTERVAL: Duration = Duration::from_secs(60 * 60);
-
-/// How long `--version` of the installed binary may take.
-pub const VERSION_TIMEOUT: Duration = Duration::from_secs(10);

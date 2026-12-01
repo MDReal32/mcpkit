@@ -68,6 +68,14 @@ such as async () => { ... }. Find a tool's id and input schema with the search t
 pub const EXECUTE_API: &str = "In the code, besides everything the search tool offers:
 - codemode.call(id: string, args?: object): Promise<any>, runs a tool and resolves to its result (JSON text comes back \
 parsed); a tool that fails throws an Error.
+- codemode.update(): Promise<{ servers: number, refreshed: string[], failed: { id: string, error: string }[] }>, \
+refreshes the cached registry index and the manifests already cached, like `usemcpkit update`.
+- codemode.upgrade(): Promise<{ manifests: object, binary: object }>, like `usemcpkit upgrade`: it updates the manifests, \
+then replaces the installed binaries with the latest release. `manifests` is what update() resolves to; `binary.status` is \
+\"updated\" (from, to), \"up-to-date\" (version), \"package-managed\" (Homebrew or winget own the install: run upgradeCommand \
+yourself) or \"not-installed\" (path); a part that failed holds { error }. The server reloads by itself afterwards; restart the \
+client to run the new runner too.
+- codemode.config(): Promise<object>, the saved config with every secret and token masked, like `usemcpkit config`.
 Chain calls, loop and filter in the code, and return only what is needed.";
 
 pub const EXECUTE_EXAMPLE: &str = "Example:

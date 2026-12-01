@@ -4794,6 +4794,7 @@ dependencies = [
  "tokio",
  "url",
  "usemcpkit-auth",
+ "usemcpkit-binary",
  "usemcpkit-core",
  "usemcpkit-credentials-form",
  "usemcpkit-execution",

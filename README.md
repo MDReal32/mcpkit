@@ -578,6 +578,14 @@ server starts:
 - `execute` runs the same kind of function with `codemode.call(id, args)` as well, which runs a tool by its full id
   (`git:github:repos:repos:list_branches`) and resolves to its result: a registry tool's JSON, or an upstream tool's
   structured content or text (parsed when it is JSON). A tool that fails throws an `Error`.
+  It also has the maintenance commands as functions, so the model can keep usemcpkit current without a terminal:
+  `codemode.update()` (what `usemcpkit update` does: refresh the registry index and the cached manifests; resolves to
+  `{ servers, refreshed, failed }`), `codemode.upgrade()` (what `usemcpkit upgrade` does: update, then replace the
+  installed binaries with the latest release; resolves to `{ manifests, binary }`, where `binary.status` is `updated`,
+  `up-to-date`, `package-managed` (Homebrew or winget own the install, so `upgradeCommand` is for you to run) or
+  `not-installed`, and a part that failed holds `{ error }`) and `codemode.config()` (what `usemcpkit config` prints,
+  every secret and token masked). The supervisor behind the client reloads the server by itself once the binaries are
+  replaced; the client needs a restart only to run the new runner as well. `search` has none of them.
 
 A server's shell, group files and upstream tools are loaded only when the code asks for them: each file is downloaded
 once into `~/.usemcpkit/manifests`, and an upstream (Bitwarden, Cloudflare, n8n's MCP server, Postman, Teams) is started only when

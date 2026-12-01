@@ -12,9 +12,10 @@ use tempfile::TempDir;
 use usemcpkit_binary::platform::Target;
 use usemcpkit_binary::tar::{TAR_BLOCK_SIZE, extract_tar_file};
 use usemcpkit_binary::{
-    BinaryContext, BinarySource, BinaryUpdateResult, InstalledBinary, PackageManagerInstall, PackageRelease,
-    UPDATE_CHECK_INTERVAL_MS, auto_update_binary, check_for_binary_update, find_package_manager_install,
-    install_binary, read_package_release, restore_sibling_binaries, update_binary, verify_integrity,
+    BinaryContext, BinarySource, BinaryUpdateResult, BinaryUpgrade, InstalledBinary, PackageManagerInstall,
+    PackageRelease, UPDATE_CHECK_INTERVAL_MS, auto_update_binary, check_for_binary_update,
+    find_package_manager_install, install_binary, read_package_release, restore_sibling_binaries, update_binary,
+    upgrade_installed_binary, verify_integrity,
 };
 use usemcpkit_core::env::Env;
 use usemcpkit_http::HttpResponse;
@@ -251,6 +252,69 @@ async fn update_binary_keeps_the_binary_when_the_latest_release_is_not_newer() {
             version: "0.1.0".to_owned()
         }
     );
+}
+
+#[cfg(unix)]
+fn write_versioned_set(dir: &Path, version: &str) -> PathBuf {
+    use std::os::unix::fs::PermissionsExt;
+    let path = write_installed_set(dir);
+    fs::write(&path, format!("#!/bin/sh\necho \"usemcpkit {version}\"\n")).unwrap();
+    fs::set_permissions(&path, fs::Permissions::from_mode(0o755)).unwrap();
+    path
+}
+
+#[tokio::test(flavor = "current_thread")]
+async fn upgrade_installed_binary_reports_that_nothing_is_installed() {
+    let home = TempDir::new().unwrap();
+    let exec_path = home.path().join("usemcpkit-running");
+    fs::write(&exec_path, "running").unwrap();
+    let context = create_context(home.path(), empty_client(), exec_path);
+
+    let upgrade = upgrade_installed_binary(&context).await.unwrap();
+
+    assert_eq!(
+        upgrade,
+        BinaryUpgrade::NotInstalled {
+            path: home.path().join("bin").join("usemcpkit")
+        }
+    );
+}
+
+#[cfg(unix)]
+#[tokio::test(flavor = "current_thread")]
+async fn upgrade_installed_binary_replaces_an_older_install_with_the_latest_release() {
+    let home = TempDir::new().unwrap();
+    let path = write_versioned_set(&home.path().join("bin"), "0.1.0");
+    let context = create_context(home.path(), release_client("0.2.0", "new", "new server"), path.clone());
+
+    let upgrade = upgrade_installed_binary(&context).await.unwrap();
+
+    assert_eq!(
+        upgrade,
+        BinaryUpgrade::Updated {
+            from: "0.1.0".to_owned(),
+            to: "0.2.0".to_owned()
+        }
+    );
+    assert_eq!(read(&path), "new");
+}
+
+#[cfg(unix)]
+#[tokio::test(flavor = "current_thread")]
+async fn upgrade_installed_binary_keeps_an_install_that_is_the_latest() {
+    let home = TempDir::new().unwrap();
+    let path = write_versioned_set(&home.path().join("bin"), "0.2.0");
+    let context = create_context(home.path(), release_client("0.2.0", "new", "new server"), path.clone());
+
+    let upgrade = upgrade_installed_binary(&context).await.unwrap();
+
+    assert_eq!(
+        upgrade,
+        BinaryUpgrade::UpToDate {
+            version: "0.2.0".to_owned()
+        }
+    );
+    assert!(read(&path).starts_with("#!/bin/sh"));
 }
 
 #[tokio::test(flavor = "current_thread")]

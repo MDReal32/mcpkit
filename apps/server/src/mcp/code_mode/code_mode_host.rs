@@ -1,4 +1,5 @@
 use crate::catalog::RegistryCatalog;
+use crate::mcp::code_mode::binary_upgrade_json::binary_upgrade_json;
 use crate::mcp::code_mode::consts::{GROUP_WITHOUT_SERVER, MAX_OUTPUT_CHARS};
 use crate::mcp::code_mode::find_tools_scope::find_tools_scope;
 use crate::mcp::code_mode::listed::Listed;
@@ -6,13 +7,16 @@ use crate::mcp::code_mode::load_all_tools::load_all_tools;
 use crate::mcp::code_mode::load_group_names::load_group_names;
 use crate::mcp::code_mode::load_server_tools::load_server_tools;
 use crate::mcp::code_mode::prefix_group::prefix_group;
+use crate::mcp::code_mode::read_masked_config::read_masked_config;
 use crate::mcp::code_mode::read_outcome_value::read_outcome_value;
 use crate::mcp::code_mode::server_tool::ServerTool;
+use crate::mcp::code_mode::sync_report_json::sync_report_json;
 use crate::mcp::code_mode::upstream_listing::UpstreamListing;
 use crate::mcp::tools::run_server_tool;
 use serde_json::{Map, Value, json};
 use std::cell::{Cell, RefCell};
 use std::rc::Rc;
+use usemcpkit_binary::{BinaryContext, upgrade_installed_binary};
 use usemcpkit_execution::CallContext;
 use usemcpkit_registry::Fetch;
 
@@ -101,13 +105,54 @@ impl<F: Fetch> CodeModeHost<F> {
 
     /// `args` is the JSON of the arguments object the code passed.
     pub async fn call(&self, id: &str, args: &str) -> Result<Value, String> {
-        if !self.allow_calls {
-            return Err("codemode.call is only available in the execute tool".to_owned());
-        }
+        self.require_execute("codemode.call")?;
         let args: Map<String, Value> =
             serde_json::from_str(args).map_err(|error| format!("the arguments of {id} must be an object: {error}"))?;
         let outcome = run_server_tool(&self.catalog, id, Some(&args), &self.calls).await?;
         read_outcome_value(outcome)
+    }
+
+    fn require_execute(&self, function: &str) -> Result<(), String> {
+        if self.allow_calls {
+            return Ok(());
+        }
+        Err(format!("{function} is only available in the execute tool"))
+    }
+
+    /// Refreshes the cached index and the manifests already cached, as `usemcpkit update` does.
+    pub async fn update(&self) -> Result<Value, String> {
+        self.require_execute("codemode.update")?;
+        let report = self.catalog.sync().await?;
+        Ok(sync_report_json(&report))
+    }
+
+    /// What `usemcpkit upgrade` does: the cached manifests first, then the binaries. A failure of one is reported in its
+    /// own part and does not skip the other. The supervisor behind the client reloads the server once the binary is
+    /// replaced, after the run in progress has answered.
+    pub async fn upgrade(&self) -> Result<Value, String> {
+        self.require_execute("codemode.upgrade")?;
+        let manifests = match self.catalog.sync().await {
+            Ok(report) => sync_report_json(&report),
+            Err(error) => json!({ "error": error }),
+        };
+        let binary = match self.upgrade_binary().await {
+            Ok(upgrade) => upgrade,
+            Err(error) => json!({ "error": error }),
+        };
+        Ok(json!({ "manifests": manifests, "binary": binary }))
+    }
+
+    async fn upgrade_binary(&self) -> Result<Value, String> {
+        let context = BinaryContext::current(self.calls.auth.env.clone(), Rc::clone(&self.calls.auth.http))
+            .map_err(|error| error.0)?;
+        let upgrade = upgrade_installed_binary(&context).await.map_err(|error| error.0)?;
+        Ok(binary_upgrade_json(&upgrade))
+    }
+
+    /// The saved config with every secret and token masked, as `usemcpkit config` prints it.
+    pub async fn config(&self) -> Result<Value, String> {
+        self.require_execute("codemode.config")?;
+        read_masked_config(&self.calls.auth.home).await
     }
 
     /// Keeps a console line until the logs alone fill the output; later lines would be cut anyway.
