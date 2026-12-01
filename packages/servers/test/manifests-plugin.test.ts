@@ -43,6 +43,7 @@ describe("compileServers", () => {
       "medium",
       "n8n",
       "ngrok",
+      "notes",
       "phpstorm",
       "postman",
       "pycharm",
