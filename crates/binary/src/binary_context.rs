@@ -4,7 +4,7 @@ use std::path::PathBuf;
 use std::rc::Rc;
 use usemcpkit_core::env::Env;
 use usemcpkit_core::home::resolve_env_home_dir;
-use usemcpkit_http::HttpClient;
+use usemcpkit_http::{HttpClient, ReqwestClient};
 
 /// What installing and updating read: the machine's target, the variables, the usemcpkit home, the running runner and
 /// the client that reaches the npm registry.
@@ -42,5 +42,11 @@ impl BinaryContext {
         let exec_path = std::env::current_exe()
             .map_err(|error| BinaryError(format!("cannot find the running usemcpkit binary: {error}")))?;
         BinaryContext::new(target, env, exec_path, http)
+    }
+
+    /// The context of this process with a client for the npm registry, as the commands and the server's code mode use.
+    pub fn from_process() -> Result<Self, BinaryError> {
+        let http = ReqwestClient::new().map_err(|error| BinaryError(error.0))?;
+        BinaryContext::current(Env::from_process(), Rc::new(http))
     }
 }

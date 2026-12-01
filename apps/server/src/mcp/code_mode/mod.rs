@@ -1,3 +1,4 @@
+mod binary_upgrade_json;
 mod call_code_mode_tool;
 mod code_mode_host;
 mod code_run;
@@ -24,11 +25,13 @@ mod load_server_tools;
 mod load_upstream_tools;
 mod merge_upstream_tools;
 mod prefix_group;
+mod read_masked_config;
 mod read_mcp_result;
 mod read_outcome_value;
 mod run_code;
 mod run_in_sandbox;
 mod server_tool;
+mod sync_report_json;
 mod tool_descriptor;
 mod tools_scope;
 mod truncate_output;

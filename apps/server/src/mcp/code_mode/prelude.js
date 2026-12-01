@@ -14,6 +14,9 @@
     tools: async (server, group) =>
       unwrap(await host.tools(server == null ? null : String(server), group == null ? null : String(group))),
     call: async (id, args) => unwrap(await host.call(String(id), JSON.stringify(args ?? {}))),
+    update: async () => unwrap(await host.update()),
+    upgrade: async () => unwrap(await host.upgrade()),
+    config: async () => unwrap(await host.config()),
   });
   globalThis.console = Object.freeze({ log, info: log, warn: log, error: log, debug: log });
 };

@@ -166,6 +166,7 @@ and grouped by its first segment.
 | `cloudflare` | `cloud` | Cloudflare (`mcp.cloudflare.com`) | Cloudflare's own remote MCP server in code mode, reached as an HTTP upstream: `api:spec:search` and `api:requests:execute` take JavaScript that searches the OpenAPI spec and calls any Cloudflare API endpoint, plus `docs:docs:search` and `account:account:whoami`; see `servers/cloud/cloudflare` |
 | `ngrok` | `cloud` | ngrok (`mcp.ngrok.com`) | ngrok's own remote MCP server (85 tools), reached as an HTTP upstream and opened by group: `platform`, `gw`, `aigw`, `docs`, `resources` and `feedback`, for example `platform:account:whoami`, `gw:endpoints:list`, `gw:endpoints:create`, `aigw:access_keys:list`; see `servers/cloud/ngrok` |
 | `webstorm` … | `orgs/jetbrains` | Your running JetBrains IDE (`127.0.0.1:<port>`) | the IDE's own built-in MCP server (IDE 2025.2 or later, Settings → Tools → MCP Server), one server per IDE: `webstorm`, `intellij`, `pycharm`, `goland`, `phpstorm`, `clion`, `rider`, `datagrip`, `rubymine`, `rustrover` and `dataspell`; its tools (files, search, code problems, refactorings, run configurations, terminal, version control) stay `tools:<name>` and act on the projects open in the IDE |
+| `notes` | `orgs/apple` | Apple Notes on your Mac (macOS only) | the community Apple Notes MCP server by sweetrb (github.com/sweetrb/apple-notes-mcp), cloned on first use at a pinned commit and run locally with its committed bundle (git and Node.js 20 or later on PATH, no sign-in): it drives Notes.app through AppleScript, so macOS asks to let the client automate Notes the first time; its tools (notes, folders, accounts, attachments, export) stay `tools:<name>` |
 | `postman` | `api` | Postman (`mcp.postman.com`) | Postman's own remote MCP server in its Full mode (234 tools), reached as an HTTP upstream and opened by group: `collections`, `environments`, `mocks`, `monitors`, `specs`, `workspaces`, `catalog`, `governance` and more, for example `collections:requests:create`, `environments:environments:list`; see `servers/api/postman` |
 | `teams` | `communication` | Microsoft Teams (Microsoft Graph) | the community Teams MCP server by Inditex, cloned on first use and run locally with uv, in the one team and channel it is configured for: `channel:threads:start`, `channel:threads:update`, `channel:threads:read`, `channel:threads:list`, `team:members:list` and `team:members:get_by_name`; see `servers/communication/teams` |
 | `medium` | `communication` | Medium (`api.medium.com`) | Medium's archived API, which needs an integration token you already have: `me:get`, `users/{userId}/publications:get`, `publications/{publicationId}/contributors:get`, `users/{authorId}/posts:post`, `publications/{publicationId}/posts:post` (HTML or Markdown, draft, unlisted or public) and `images:post`; it cannot read, edit or delete posts |
@@ -580,6 +581,14 @@ server starts:
 - `execute` runs the same kind of function with `codemode.call(id, args)` as well, which runs a tool by its full id
   (`git:github:repos:repos:list_branches`) and resolves to its result: a registry tool's JSON, or an upstream tool's
   structured content or text (parsed when it is JSON). A tool that fails throws an `Error`.
+  It also has the maintenance commands as functions, so the model can keep usemcpkit current without a terminal:
+  `codemode.update()` (what `usemcpkit update` does: refresh the registry index and the cached manifests; resolves to
+  `{ servers, refreshed, failed }`), `codemode.upgrade()` (what `usemcpkit upgrade` does: update, then replace the
+  installed binaries with the latest release; resolves to `{ manifests, binary }`, where `binary.status` is `updated`,
+  `up-to-date`, `package-managed` (Homebrew or winget own the install, so `upgradeCommand` is for you to run) or
+  `not-installed`, and a part that failed holds `{ error }`) and `codemode.config()` (what `usemcpkit config` prints,
+  every secret and token masked). The supervisor behind the client reloads the server by itself once the binaries are
+  replaced; the client needs a restart only to run the new runner as well. `search` has none of them.
 
 A server's shell, group files and upstream tools are loaded only when the code asks for them: each file is downloaded
 once into `~/.usemcpkit/manifests`, and an upstream (Bitwarden, Cloudflare, n8n's MCP server, Postman, Teams) is started only when

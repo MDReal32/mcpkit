@@ -9,7 +9,8 @@ use usemcpkit_manifest::Manifest;
 use usemcpkit_manifest::registry::RegistryServer;
 use usemcpkit_manifest::tool::ToolSpec;
 use usemcpkit_registry::{
-    Fetch, RegistryContext, TOOL_NAME_SEPARATOR, load_group_manifest, load_groups, load_manifest,
+    Fetch, RegistryContext, SyncReport, TOOL_NAME_SEPARATOR, load_group_manifest, load_groups, load_manifest,
+    sync_registry,
 };
 
 /// What the server knows without downloading anything, plus a way to get one server's manifest, and the upstream
@@ -35,6 +36,12 @@ impl<F: Fetch> RegistryCatalog<F> {
             upstreams: RefCell::new(HashMap::new()),
             openapis: RefCell::new(HashMap::new()),
         }
+    }
+
+    /// Refreshes the cached index and the manifests already cached, as `usemcpkit update` does; the servers this catalog
+    /// lists stay those it started with.
+    pub async fn sync(&self) -> Result<SyncReport, String> {
+        sync_registry(&self.context).await.map_err(|error| error.to_string())
     }
 
     pub fn find_server(&self, id: &str) -> Result<&RegistryServer, String> {
