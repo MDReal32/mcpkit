@@ -20,6 +20,7 @@ humantime.workspace = true
 indexmap.workspace = true
 rquickjs.workspace = true
 usemcpkit-auth.workspace = true
+usemcpkit-binary.workspace = true
 usemcpkit-core.workspace = true
 usemcpkit-credentials-form.workspace = true
 usemcpkit-execution.workspace = true

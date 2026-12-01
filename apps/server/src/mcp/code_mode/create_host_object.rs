@@ -49,6 +49,39 @@ pub fn create_host_object<'js, F: Fetch + 'static>(
             }),
         )?,
     )?;
+    let update_host = Rc::clone(host);
+    object.set(
+        "update",
+        Function::new(
+            ctx.clone(),
+            Async(move || {
+                let host = Rc::clone(&update_host);
+                async move { create_envelope(host.update().await) }
+            }),
+        )?,
+    )?;
+    let upgrade_host = Rc::clone(host);
+    object.set(
+        "upgrade",
+        Function::new(
+            ctx.clone(),
+            Async(move || {
+                let host = Rc::clone(&upgrade_host);
+                async move { create_envelope(host.upgrade().await) }
+            }),
+        )?,
+    )?;
+    let config_host = Rc::clone(host);
+    object.set(
+        "config",
+        Function::new(
+            ctx.clone(),
+            Async(move || {
+                let host = Rc::clone(&config_host);
+                async move { create_envelope(host.config().await) }
+            }),
+        )?,
+    )?;
     let log_host = Rc::clone(host);
     object.set(
         "log",

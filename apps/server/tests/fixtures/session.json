@@ -13,7 +13,7 @@
         },
         "serverInfo": {
           "name": "usemcpkit",
-          "version": "0.20.1"
+          "version": "0.21.0"
         }
       }
     }
@@ -56,7 +56,7 @@
           },
           {
             "name": "execute",
-            "description": "Calls the tools of the servers by running JavaScript: write an async arrow function, such as async () => { ... }. Find a tool's id and input schema with the search tool first. It runs in a sandbox with no network or file access. What it returns is structuredContent.result, exactly as returned; the text content holds only what it wrote with console.log (cut at about 24000 characters) or the error it threw. Return only what is needed.\n\nIn the code, besides everything the search tool offers:\n- codemode.call(id: string, args?: object): Promise<any>, runs a tool and resolves to its result (JSON text comes back parsed); a tool that fails throws an Error.\nChain calls, loop and filter in the code, and return only what is needed.\n\nExample:\nasync () => {\n  const branches = await codemode.call(\"git:github:repos:repos:list_branches\", { owner: \"octocat\", repo: \"hello-world\" });\n  return branches.map((branch) => branch.name);\n}",
+            "description": "Calls the tools of the servers by running JavaScript: write an async arrow function, such as async () => { ... }. Find a tool's id and input schema with the search tool first. It runs in a sandbox with no network or file access. What it returns is structuredContent.result, exactly as returned; the text content holds only what it wrote with console.log (cut at about 24000 characters) or the error it threw. Return only what is needed.\n\nIn the code, besides everything the search tool offers:\n- codemode.call(id: string, args?: object): Promise<any>, runs a tool and resolves to its result (JSON text comes back parsed); a tool that fails throws an Error.\n- codemode.update(): Promise<{ servers: number, refreshed: string[], failed: { id: string, error: string }[] }>, refreshes the cached registry index and the manifests already cached, like `usemcpkit update`.\n- codemode.upgrade(): Promise<{ manifests: object, binary: object }>, like `usemcpkit upgrade`: it updates the manifests, then replaces the installed binaries with the latest release. `manifests` is what update() resolves to; `binary.status` is \"updated\" (from, to), \"up-to-date\" (version), \"package-managed\" (Homebrew or winget own the install: run upgradeCommand yourself) or \"not-installed\" (path); a part that failed holds { error }. The server reloads by itself afterwards; restart the client to run the new runner too.\n- codemode.config(): Promise<object>, the saved config with every secret and token masked, like `usemcpkit config`.\nChain calls, loop and filter in the code, and return only what is needed.\n\nExample:\nasync () => {\n  const branches = await codemode.call(\"git:github:repos:repos:list_branches\", { owner: \"octocat\", repo: \"hello-world\" });\n  return branches.map((branch) => branch.name);\n}",
             "inputSchema": {
               "type": "object",
               "properties": {

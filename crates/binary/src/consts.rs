@@ -13,6 +13,9 @@ pub const LATEST_TAG: &str = "latest";
 /// Abbreviated npm metadata: only dist-tags and per-version dist info.
 pub const NPM_METADATA_ACCEPT: &str = "application/vnd.npm.install-v1+json";
 
+/// How long `--version` of the installed binary may take.
+pub const VERSION_TIMEOUT: std::time::Duration = std::time::Duration::from_secs(10);
+
 pub const METADATA_TIMEOUT_MS: u64 = 30_000;
 
 pub const DOWNLOAD_TIMEOUT_MS: u64 = 5 * 60_000;
