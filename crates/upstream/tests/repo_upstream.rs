@@ -131,6 +131,8 @@ fn git(cwd: &Path, args: &[&str]) -> String {
             "user.email=t@t",
             "-c",
             "commit.gpgsign=false",
+            "-c",
+            "tag.gpgsign=false",
         ])
         .args(args)
         .current_dir(cwd)
