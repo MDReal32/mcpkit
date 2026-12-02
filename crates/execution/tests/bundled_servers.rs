@@ -404,7 +404,7 @@ async fn jira_data_center_9_has_hand_written_core_tools_of_the_names_10_builds()
     assert_eq!(endpoint(&request), "https://jira.acme.com/jira/rest/api/2/search");
     assert_eq!(query_value(&request, "jql").as_deref(), Some("project = VOEN"));
     assert_eq!(query_value(&request, "maxResults").as_deref(), Some("5"));
-    assert_eq!(jira.tools.len(), 27);
+    assert_eq!(jira.tools.len(), 33);
     let ten = built_server("orgs/atlassian/jira", "datacenter", &empty, Some("10.0"));
     assert_eq!(
         ten.tools.iter().map(|tool| tool.name.as_str()).collect::<Vec<_>>(),
@@ -412,6 +412,45 @@ async fn jira_data_center_9_has_hand_written_core_tools_of_the_names_10_builds()
             "rest/api/2/attachment/content/{id}:get",
             "rest/api/2/attachment/thumbnail/{id}:get"
         ]
+    );
+}
+
+#[tokio::test]
+async fn jira_data_center_9_adds_an_external_link_to_an_issue() {
+    let empty = json!({
+        "openapi": "3.0.1",
+        "info": { "title": "none", "version": "1" },
+        "servers": [{ "url": "http://{baseurl}/rest" }],
+        "paths": {},
+    });
+    let jira = built_server("orgs/atlassian/jira", "datacenter", &empty, Some("9.4"));
+    let object = json!({ "url": "https://gitlab.acme.com/group/project/-/merge_requests/7", "title": "!7 Fix it" });
+
+    let request = send(
+        &jira,
+        "rest/api/2/issue/{issueIdOrKey}/remotelink:post",
+        json!({
+            "issueIdOrKey": "VOEN-1",
+            "globalId": "gitlab-mr-7",
+            "application": { "type": "com.gitlab", "name": "GitLab" },
+            "object": object,
+        }),
+        JIRA_DATA_CENTER,
+    )
+    .await;
+
+    assert_eq!(request.method, HttpMethod::Post);
+    assert_eq!(
+        request.url,
+        "https://jira.acme.com/jira/rest/api/2/issue/VOEN-1/remotelink"
+    );
+    assert_eq!(
+        body(&request),
+        json!({
+            "globalId": "gitlab-mr-7",
+            "application": { "type": "com.gitlab", "name": "GitLab" },
+            "object": object,
+        })
     );
 }
 
