@@ -363,7 +363,7 @@ and a new manifest builds them again. Until then `search` lists the server with 
 - With no description for the exact version, the nearest older one is used, with a warning. A version older than
   every description gets only the hand-written tools that apply to it (also with a warning), and is an error when none
   does: Jira Data Center 9.x has a core set (issues, JQL search, comments, transitions, attachments, worklogs, links,
-  fields, projects, users, boards and sprints) under the names 10.0 builds.
+  external (remote) links, fields, projects, users, boards and sprints) under the names 10.0 builds.
 - Swagger 2.0 descriptions (GitLab releases) are converted to OpenAPI 3 first.
 - `options` tunes the conversion: `maxDepth`, `includeDefaults`, `stripBold`, `widenMixedScalars`,
   `keepsExplodedArrays`, `descriptionPrefix`, `downloadPaths`, `filePartName`, `skip` (regexes over `METHOD /path`),

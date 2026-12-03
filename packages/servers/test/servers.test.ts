@@ -73,7 +73,7 @@ describe("jira", () => {
 
   it("covers Data Center 9.x, which has no published description, with core tools of their own names", () => {
     const legacy = jira.tools.filter((tool) => tool.applies?.if !== undefined);
-    expect(legacy.length).toBe(25);
+    expect(legacy.length).toBe(31);
     expect(new Set(legacy.map((tool) => tool.name)).size).toBe(legacy.length);
     for (const tool of legacy) {
       expect(tool.applies).toEqual({ sources: ["datacenter"], if: "9.0 <= {version} < 10" });
