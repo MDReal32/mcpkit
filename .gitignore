@@ -266,3 +266,6 @@ build/
 
 # The built permissions page is embedded into the binary, so it is committed
 !/apps/client/build/
+
+# Yarn install state
+.yarn/install-state.gz
