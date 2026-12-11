@@ -59,6 +59,7 @@ impl CredentialStore {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::ClientDetails;
 
     fn token() -> StoredToken {
         StoredToken {
@@ -89,6 +90,7 @@ mod tests {
         let client = StoredClient {
             client_id: String::from("id"),
             redirect_uri: String::from("http://127.0.0.1:1/callback"),
+            details: ClientDetails::default(),
         };
         store
             .save_client("https://issuer", client.clone())

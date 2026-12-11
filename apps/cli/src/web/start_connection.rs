@@ -25,14 +25,15 @@ pub fn start_connection(app: &WebApp, name: &str) -> Result<String, WebError> {
         .ok_or(AuthError::Unsupported("dynamic client registration"))?;
     let redirect_uri = app.redirect_uri();
     let client_id = match app.store.client(&discovery.server.issuer)? {
-        Some(client) if client.redirect_uri == redirect_uri => client.client_id,
+        Some(client) if client.redirect_uri == redirect_uri && client.details == app.client_details => client.client_id,
         _ => {
-            let registered = register_client(&app.http, registration_endpoint, &redirect_uri)?;
+            let registered = register_client(&app.http, registration_endpoint, &redirect_uri, &app.client_details)?;
             app.store.save_client(
                 &discovery.server.issuer,
                 StoredClient {
                     client_id: registered.client_id.clone(),
                     redirect_uri: redirect_uri.clone(),
+                    details: app.client_details.clone(),
                 },
             )?;
             registered.client_id

@@ -1,10 +1,9 @@
 use reqwest::blocking::Client;
 use serde::Deserialize;
-use serde_json::json;
 
 use crate::checked::checked;
-use crate::consts::CLIENT_NAME;
-use crate::{AuthError, RegisteredClient};
+use crate::registration_body::registration_body;
+use crate::{AuthError, ClientDetails, RegisteredClient};
 
 #[derive(Deserialize)]
 struct RegistrationResponse {
@@ -16,14 +15,9 @@ pub fn register_client(
     http: &Client,
     registration_endpoint: &str,
     redirect_uri: &str,
+    details: &ClientDetails,
 ) -> Result<RegisteredClient, AuthError> {
-    let body = json!({
-        "client_name": CLIENT_NAME,
-        "redirect_uris": [redirect_uri],
-        "grant_types": ["authorization_code", "refresh_token"],
-        "response_types": ["code"],
-        "token_endpoint_auth_method": "none",
-    });
+    let body = registration_body(redirect_uri, details);
     let response = http.post(registration_endpoint).json(&body).send()?;
     let registration: RegistrationResponse = checked(response, registration_endpoint)?.json()?;
     Ok(RegisteredClient {

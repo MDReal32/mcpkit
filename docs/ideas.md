@@ -75,10 +75,11 @@ Connect everything once. Your AI stays fast.
   Astro was considered and not chosen: one interactive page does not need it.
 - The core stays generic: a server is a definition (data) and never needs per-server Rust. Anything new becomes one
   generic capability usable by every server. Cloudflare is the first definition and the test of that rule.
-- Server definitions are TOML files (`servers/*.toml`) and the source of truth. Fields: `name`, `title`, `section`,
-  `[connect]` (type `remote` with a `url`; a `repo` type comes later), `[auth]` (type `dcr`). Validation lives in Rust.
-- No TypeScript authoring layer or Vite plugin for now. Add one only when a definition needs logic TOML cannot
-  express; it would generate the same TOML, so the core does not change.
+- Server definitions are written in TypeScript in `apps/servers` (`defineServer`, one folder per server under
+  `src/servers/<category>/<name>/`, listed in `src/servers/registry.ts`). A Vite plugin (`apps/servers/plugins/
+  toml-manifests`) validates them and writes one TOML file per server into `apps/servers/build` (committed). Fields:
+  `name`, `title`, `section`, `[connect]` (type `remote` with a `url`; a `repo` type comes later), `[auth]` (type
+  `dcr`). The Rust binary embeds that whole folder, so a new server needs no Rust change.
 - First base: only Cloudflare and mcpkit. After it, all 18+ old servers move into the new design with as little new
   Rust as possible.
 - The old code is not read during design; the comparison comes later.

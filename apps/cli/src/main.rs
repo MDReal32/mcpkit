@@ -1,5 +1,6 @@
 mod bundled_definitions;
 mod cli;
+mod client_details;
 mod consts;
 mod credentials_path;
 mod web;
@@ -13,6 +14,7 @@ use usemcpkit_auth::CredentialStore;
 
 use crate::bundled_definitions::bundled_definitions;
 use crate::cli::{Cli, Command};
+use crate::client_details::client_details;
 use crate::consts::{REQUEST_TIMEOUT_SECONDS, WEB_HOST};
 use crate::credentials_path::credentials_path;
 use crate::web::{WebApp, serve_web_app};
@@ -29,6 +31,7 @@ fn main() -> Result<(), Box<dyn Error + Send + Sync>> {
                 bundled_definitions()?,
                 CredentialStore::new(credentials_path()?),
                 http,
+                client_details(),
                 format!("http://{address}"),
             );
             println!("Permissions: http://{address}");

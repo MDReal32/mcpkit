@@ -4,7 +4,9 @@ use std::thread;
 use reqwest::blocking::Client;
 use tiny_http::{Header, Response, Server};
 use url::Url;
-use usemcpkit_auth::{CodeExchange, build_authorization_request, discover, exchange_code, register_client};
+use usemcpkit_auth::{
+    ClientDetails, CodeExchange, build_authorization_request, discover, exchange_code, register_client,
+};
 
 const REDIRECT_URI: &str = "http://127.0.0.1:4780/callback";
 
@@ -70,12 +72,16 @@ fn signs_in_with_dynamic_client_registration() {
     assert_eq!(discovery.resource, format!("{base}/mcp"));
     assert_eq!(discovery.scopes, ["user:read", "account:read"]);
 
+    let details = ClientDetails {
+        client_uri: Some(String::from("https://example.org/app")),
+        ..ClientDetails::default()
+    };
     let registration_endpoint = discovery
         .server
         .registration_endpoint
         .clone()
         .expect("registration endpoint");
-    let client = register_client(&http, &registration_endpoint, REDIRECT_URI).expect("register");
+    let client = register_client(&http, &registration_endpoint, REDIRECT_URI, &details).expect("register");
     assert_eq!(client.client_id, "client-1");
 
     let request = build_authorization_request(
@@ -126,6 +132,7 @@ fn signs_in_with_dynamic_client_registration() {
         .expect("registration")
         .1;
     assert!(registration.contains(REDIRECT_URI));
+    assert!(registration.contains("\"client_uri\":\"https://example.org/app\""));
     assert!(registration.contains("\"token_endpoint_auth_method\":\"none\""));
     let token_request = &seen.iter().find(|(path, _)| path == "/token").expect("token request").1;
     assert!(token_request.contains("grant_type=authorization_code"));

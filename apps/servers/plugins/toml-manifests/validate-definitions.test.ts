@@ -1,0 +1,48 @@
+import { describe, expect, it } from "vitest";
+
+import { validateDefinitions } from "./validate-definitions";
+
+const valid = () => ({
+  name: "cloudflare",
+  title: "Cloudflare",
+  section: "cloud",
+  connect: { type: "remote", url: "https://mcp.cloudflare.com/mcp" },
+  auth: { type: "dcr" }
+});
+
+describe("validateDefinitions", () => {
+  it("accepts a valid definition", () => {
+    expect(validateDefinitions([valid()])).toEqual([valid()]);
+  });
+
+  it("refuses something that is not an array", () => {
+    expect(() => validateDefinitions(valid())).toThrow("SERVERS must be an array");
+  });
+
+  it("refuses a name used twice", () => {
+    expect(() => validateDefinitions([valid(), valid()])).toThrow("is used twice");
+  });
+
+  it("refuses an unknown field", () => {
+    expect(() => validateDefinitions([{ ...valid(), extra: 1 }])).toThrow('unknown field "extra"');
+  });
+
+  it("refuses a name that is not a file name", () => {
+    expect(() => validateDefinitions([{ ...valid(), name: "Cloud Flare" }])).toThrow("must be lowercase");
+  });
+
+  it("refuses an empty title", () => {
+    expect(() => validateDefinitions([{ ...valid(), title: " " }])).toThrow("title must be a non-empty string");
+  });
+
+  it("refuses a connect or auth type that is not supported", () => {
+    expect(() => validateDefinitions([{ ...valid(), connect: { type: "repo", url: "https://x.y" } }])).toThrow(
+      "connect.type"
+    );
+    expect(() => validateDefinitions([{ ...valid(), auth: { type: "token" } }])).toThrow("auth.type");
+  });
+
+  it("refuses a url that is not a url", () => {
+    expect(() => validateDefinitions([{ ...valid(), connect: { type: "remote", url: "nope" } }])).toThrow("not a url");
+  });
+});

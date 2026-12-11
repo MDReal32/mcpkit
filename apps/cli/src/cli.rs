@@ -1,6 +1,6 @@
 use clap::{Parser, Subcommand};
 
-/// usemcpkit: one MCP server that includes the others.
+/// UseMCPKit: one MCP server that includes the others.
 #[derive(Debug, Parser)]
 #[command(name = "usemcpkit", version)]
 pub struct Cli {
