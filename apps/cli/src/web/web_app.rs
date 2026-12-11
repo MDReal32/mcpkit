@@ -1,0 +1,36 @@
+use std::collections::HashMap;
+use std::sync::Mutex;
+
+use reqwest::blocking::Client;
+use usemcpkit_auth::CredentialStore;
+use usemcpkit_manifest::ServerDefinition;
+
+use super::pending_connection::PendingConnection;
+
+/// Everything the permissions web app works with.
+#[derive(Debug)]
+pub struct WebApp {
+    pub definitions: Vec<ServerDefinition>,
+    pub store: CredentialStore,
+    pub http: Client,
+    /// The address the app is reached at, such as `http://127.0.0.1:4780`.
+    pub origin: String,
+    pub pending: Mutex<HashMap<String, PendingConnection>>,
+}
+
+impl WebApp {
+    pub fn new(definitions: Vec<ServerDefinition>, store: CredentialStore, http: Client, origin: String) -> Self {
+        Self {
+            definitions,
+            store,
+            http,
+            origin,
+            pending: Mutex::new(HashMap::new()),
+        }
+    }
+
+    /// The redirect uri registered for every server.
+    pub fn redirect_uri(&self) -> String {
+        format!("{}{}", self.origin, crate::consts::CALLBACK_PATH)
+    }
+}

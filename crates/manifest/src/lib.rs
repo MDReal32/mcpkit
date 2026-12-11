@@ -1,0 +1,13 @@
+//! The server definition format: what a server is, as data.
+
+mod auth;
+mod connect;
+mod manifest_error;
+mod parse_definition;
+mod server_definition;
+
+pub use auth::Auth;
+pub use connect::Connect;
+pub use manifest_error::ManifestError;
+pub use parse_definition::parse_definition;
+pub use server_definition::ServerDefinition;

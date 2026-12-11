@@ -1,0 +1,73 @@
+use std::error::Error;
+use std::fmt::{Display, Formatter, Result};
+
+use usemcpkit_auth::AuthError;
+
+/// Why the web app could not do what a request asked.
+#[derive(Debug)]
+pub enum WebError {
+    /// A step of the sign-in failed.
+    Auth(AuthError),
+    /// No server has this name.
+    UnknownServer(String),
+    /// The redirect carries a state this app did not issue, or one that was already used.
+    UnknownState,
+    /// The redirect names another issuer than the one the sign-in was started with (RFC 9207).
+    IssuerMismatch,
+    /// The authorization server promised an `iss` in its redirect and sent none.
+    MissingIssuer,
+    /// The authorization server sent the user back with an error.
+    Denied(String),
+    /// The redirect has no code or no state.
+    MissingParameter(&'static str),
+    /// The rows could not be written as JSON.
+    Json(serde_json::Error),
+}
+
+impl Display for WebError {
+    fn fmt(&self, formatter: &mut Formatter<'_>) -> Result {
+        match self {
+            Self::Auth(error) => write!(formatter, "{error}"),
+            Self::UnknownServer(name) => write!(formatter, "no server is called {name}"),
+            Self::UnknownState => write!(
+                formatter,
+                "this sign-in was not started here, or it was already finished"
+            ),
+            Self::IssuerMismatch => write!(formatter, "the redirect comes from another authorization server"),
+            Self::MissingIssuer => write!(
+                formatter,
+                "the redirect does not say which authorization server it comes from"
+            ),
+            Self::Denied(message) => write!(formatter, "the sign-in was not completed: {message}"),
+            Self::MissingParameter(name) => write!(formatter, "the redirect has no {name}"),
+            Self::Json(error) => write!(formatter, "{error}"),
+        }
+    }
+}
+
+impl Error for WebError {
+    fn source(&self) -> Option<&(dyn Error + 'static)> {
+        match self {
+            Self::Auth(error) => Some(error),
+            Self::Json(error) => Some(error),
+            Self::UnknownServer(_)
+            | Self::UnknownState
+            | Self::IssuerMismatch
+            | Self::MissingIssuer
+            | Self::Denied(_)
+            | Self::MissingParameter(_) => None,
+        }
+    }
+}
+
+impl From<AuthError> for WebError {
+    fn from(error: AuthError) -> Self {
+        Self::Auth(error)
+    }
+}
+
+impl From<serde_json::Error> for WebError {
+    fn from(error: serde_json::Error) -> Self {
+        Self::Json(error)
+    }
+}
