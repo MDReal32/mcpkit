@@ -30,7 +30,7 @@ button {
   padding: 0.3rem 0.8rem;
 }
 
-#notice {
+.notice {
   padding: 0.6rem 0.75rem;
   border: 1px solid color-mix(in srgb, crimson 60%, transparent);
   border-radius: 0.4rem;

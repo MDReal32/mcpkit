@@ -70,7 +70,9 @@ Connect everything once. Your AI stays fast.
 ## Technical direction
 
 - Rust for the runner and server (decided).
-- The permissions web app framework is open: Svelte, with a chance to switch to Astro.
+- The permissions web app is `apps/client`: Svelte 5 with Vite, built into one HTML file
+  (`apps/client/build/index.html`, committed) that the Rust binary embeds. Rebuild it with `yarn build` in that folder.
+  Astro was considered and not chosen: one interactive page does not need it.
 - The core stays generic: a server is a definition (data) and never needs per-server Rust. Anything new becomes one
   generic capability usable by every server. Cloudflare is the first definition and the test of that rule.
 - Server definitions are TOML files (`servers/*.toml`) and the source of truth. Fields: `name`, `title`, `section`,

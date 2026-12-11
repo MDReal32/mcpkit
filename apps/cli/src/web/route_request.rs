@@ -1,4 +1,4 @@
-use super::consts::{APP_JS, CSS_TYPE, HTML_TYPE, INDEX_HTML, JS_TYPE, JSON_TYPE, STYLE_CSS};
+use super::consts::{HTML_TYPE, INDEX_HTML, JSON_TYPE};
 use super::handle_callback::handle_callback;
 use super::server_rows::server_rows;
 use super::start_connection::start_connection;
@@ -12,8 +12,6 @@ pub fn route_request(app: &WebApp, method: &str, target: &str) -> WebResponse {
     let (path, query) = target.split_once('?').unwrap_or((target, ""));
     match (method, path) {
         ("GET", "/") => WebResponse::ok(HTML_TYPE, String::from(INDEX_HTML)),
-        ("GET", "/style.css") => WebResponse::ok(CSS_TYPE, String::from(STYLE_CSS)),
-        ("GET", "/app.js") => WebResponse::ok(JS_TYPE, String::from(APP_JS)),
         ("GET", "/api/servers") => respond(server_rows(app).map(|body| WebResponse::ok(JSON_TYPE, body))),
         ("GET", CALLBACK_PATH) => handle_callback(app, query),
         ("POST", _) => match connect_target(path) {
@@ -52,11 +50,12 @@ mod tests {
     use crate::web::test_app::test_app;
 
     #[test]
-    fn serves_the_page_and_its_assets() {
-        let (app, _) = test_app("assets");
-        for path in ["/", "/style.css", "/app.js"] {
-            assert_eq!(route_request(&app, "GET", path).status, 200, "{path}");
-        }
+    fn serves_the_page() {
+        let (app, _) = test_app("page");
+        let response = route_request(&app, "GET", "/");
+        assert_eq!(response.status, 200);
+        assert_eq!(response.content_type, "text/html; charset=utf-8");
+        assert!(response.body.contains("<div id=\"app\">"));
     }
 
     #[test]

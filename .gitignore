@@ -263,3 +263,6 @@ build/
 
 # macOS
 .DS_Store
+
+# The built permissions page is embedded into the binary, so it is committed
+!/apps/client/build/
