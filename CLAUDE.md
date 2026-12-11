@@ -1,0 +1,28 @@
+# UseMCPKit
+
+One MCP server that includes the others. This branch (`rework/from-scratch`) rebuilds the project from scratch; the
+product design is in `docs/ideas.md`. The owner designs what users see and do: do not invent product text, names or
+behavior, ask instead.
+
+## Layout
+
+- `apps/cli` (binary `usemcpkit`): `permissions` opens the web page that lists servers and signs them in; `serve` is the
+  MCP server over stdio with the tools `search` and `execute`.
+- `apps/client`: the Svelte 5 page, built into one HTML file (`build/index.html`, committed) that the binary embeds.
+- `apps/servers`: server definitions in TypeScript (`defineServer`), built by a Vite plugin into one TOML file per server
+  (`build/*.toml`, committed) that the binary embeds. A new server needs no Rust change.
+- `crates/manifest`: the TOML definition types. `crates/auth`: OAuth sign-in (discovery, registration, PKCE, refresh) and
+  the credentials file. `crates/upstream`: a client for remote MCP servers over Streamable HTTP.
+
+## Commands
+
+- Rust: `cargo fmt --all`, `cargo clippy --workspace --all-targets`, `cargo test --workspace`.
+- `apps/client` and `apps/servers` (Yarn 4): `yarn build`, and in `apps/servers` also `yarn typecheck` and `yarn test`.
+  Rebuild them and commit the `build/` output when their sources change.
+- Run with a throwaway home: `USEMCPKIT_HOME=tmp/home` (`tmp/` is git-ignored). The real files are in `~/.usemcpkit`.
+
+## Rules
+
+- Code style rules are in `.claude/rules/code-style/`, one file per technology.
+- Never print a token or anything else from `credentials.toml`; mask it.
+- Never add a `Co-Authored-By` line (or any other attribution trailer) to commit messages.
