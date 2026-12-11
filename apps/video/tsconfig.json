@@ -1,9 +1,0 @@
-{
-  "extends": "../../tsconfig.base.json",
-  "compilerOptions": {
-    "types": [],
-    "lib": ["ES2023", "DOM"],
-    "jsx": "react-jsx"
-  },
-  "include": ["src", "scripts", "remotion.config.ts"]
-}

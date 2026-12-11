@@ -1,9 +1,0 @@
-{
-  "$schema": "../../node_modules/nx/schemas/project-schema.json",
-  "implicitDependencies": ["usemcpkit-napi"],
-  "targets": {
-    "build": {
-      "inputs": ["production", "^production", "cargo"]
-    }
-  }
-}
