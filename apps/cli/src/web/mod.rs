@@ -11,15 +11,20 @@ mod parse_callback_query;
 mod pending_connection;
 mod request_server;
 mod route_request;
+mod serve_in_background;
+mod serve_requests;
 mod serve_web_app;
 mod server_rows;
 mod start_connection;
 mod take_pending;
 #[cfg(test)]
-mod test_app;
+pub mod test_app;
 mod web_app;
 mod web_error;
 mod web_response;
 
+pub use log_event::log_event;
+pub use log_level::LogLevel;
+pub use serve_in_background::serve_in_background;
 pub use serve_web_app::serve_web_app;
 pub use web_app::WebApp;

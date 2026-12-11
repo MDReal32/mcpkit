@@ -2,8 +2,8 @@ use std::fs;
 use std::io::ErrorKind;
 use std::path::PathBuf;
 
-use crate::credential_file::CredentialFile;
-use crate::write_private::write_private;
+use super::credential_file::CredentialFile;
+use super::write_private::write_private;
 use crate::{AuthError, StoredClient, StoredToken};
 
 /// The one file that keeps registered clients and tokens, readable only by its owner.
@@ -59,7 +59,6 @@ impl CredentialStore {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::ClientDetails;
 
     fn token() -> StoredToken {
         StoredToken {
@@ -90,13 +89,27 @@ mod tests {
         let client = StoredClient {
             client_id: String::from("id"),
             redirect_uri: String::from("http://127.0.0.1:1/callback"),
-            details: ClientDetails::default(),
+            details: None,
         };
         store
             .save_client("https://issuer", client.clone())
             .expect("save client");
         assert_eq!(store.token("cloudflare").expect("read"), Some(token()));
         assert_eq!(store.client("https://issuer").expect("read"), Some(client));
+        fs::remove_dir_all(directory).expect("clean up");
+    }
+
+    #[test]
+    fn a_client_without_details_writes_no_details() {
+        let (store, directory) = store();
+        let client = StoredClient {
+            client_id: String::from("id"),
+            redirect_uri: String::from("http://127.0.0.1:1/callback"),
+            details: None,
+        };
+        store.save_client("https://issuer", client).expect("save");
+        let text = fs::read_to_string(directory.join("credentials.toml")).expect("read");
+        assert!(!text.contains("details"), "{text}");
         fs::remove_dir_all(directory).expect("clean up");
     }
 

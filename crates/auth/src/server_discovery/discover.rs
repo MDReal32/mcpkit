@@ -1,8 +1,8 @@
 use reqwest::blocking::Client;
 
-use crate::fetch_json::fetch_json;
-use crate::protected_resource::ProtectedResource;
-use crate::well_known_url::well_known_url;
+use super::fetch_json::fetch_json;
+use super::protected_resource::ProtectedResource;
+use super::well_known_url::well_known_url;
 use crate::{AuthError, AuthorizationServer, Discovery};
 
 /// Finds the authorization server of an MCP server from its OAuth metadata.

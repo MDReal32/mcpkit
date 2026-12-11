@@ -8,6 +8,8 @@ pub enum ManifestError {
     Invalid(toml::de::Error),
     /// A field is present but empty.
     EmptyField(&'static str),
+    /// A timeout is zero seconds.
+    ZeroTimeout(&'static str),
 }
 
 impl Display for ManifestError {
@@ -15,6 +17,10 @@ impl Display for ManifestError {
         match self {
             Self::Invalid(error) => write!(formatter, "invalid server definition: {error}"),
             Self::EmptyField(field) => write!(formatter, "server definition field `{field}` is empty"),
+            Self::ZeroTimeout(field) => write!(
+                formatter,
+                "server definition field `{field}` must be more than zero seconds"
+            ),
         }
     }
 }
@@ -23,7 +29,7 @@ impl Error for ManifestError {
     fn source(&self) -> Option<&(dyn Error + 'static)> {
         match self {
             Self::Invalid(error) => Some(error),
-            Self::EmptyField(_) => None,
+            Self::EmptyField(_) | Self::ZeroTimeout(_) => None,
         }
     }
 }

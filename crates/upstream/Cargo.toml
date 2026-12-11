@@ -1,0 +1,16 @@
+[package]
+name = "usemcpkit-upstream"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+reqwest.workspace = true
+serde_json.workspace = true
+
+[dev-dependencies]
+tiny_http.workspace = true
+
+[lints]
+workspace = true

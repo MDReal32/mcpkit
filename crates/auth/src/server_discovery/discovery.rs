@@ -1,5 +1,5 @@
+use super::protected_resource::ProtectedResource;
 use crate::AuthorizationServer;
-use crate::protected_resource::ProtectedResource;
 
 /// What the sign-in learned about a server: its resource id, the scopes it lists and its authorization server.
 #[derive(Debug, Clone, PartialEq, Eq)]

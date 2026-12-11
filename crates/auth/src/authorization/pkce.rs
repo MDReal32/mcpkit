@@ -2,8 +2,8 @@ use base64::Engine;
 use base64::engine::general_purpose::URL_SAFE_NO_PAD;
 use sha2::{Digest, Sha256};
 
+use super::random_token::random_token;
 use crate::AuthError;
-use crate::random_token::random_token;
 
 /// A PKCE verifier and its S256 challenge (RFC 7636).
 #[derive(Debug, Clone, PartialEq, Eq)]

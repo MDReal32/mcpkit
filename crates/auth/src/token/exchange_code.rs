@@ -1,7 +1,7 @@
 use reqwest::blocking::Client;
 
+use super::token_response::TokenResponse;
 use crate::checked::checked;
-use crate::token_response::TokenResponse;
 use crate::{AuthError, CodeExchange, StoredToken};
 
 /// Trades the code from the redirect for a token (authorization code grant with PKCE).

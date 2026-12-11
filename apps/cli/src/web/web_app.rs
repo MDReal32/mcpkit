@@ -14,7 +14,7 @@ pub struct WebApp {
     pub store: CredentialStore,
     pub http: Client,
     /// What registered clients tell the consent screen about usemcpkit.
-    pub client_details: ClientDetails,
+    pub client_details: Option<ClientDetails>,
     /// The address the app is reached at, such as `http://127.0.0.1:4780`.
     pub origin: String,
     pub pending: Mutex<HashMap<String, PendingConnection>>,
@@ -25,7 +25,7 @@ impl WebApp {
         definitions: Vec<ServerDefinition>,
         store: CredentialStore,
         http: Client,
-        client_details: ClientDetails,
+        client_details: Option<ClientDetails>,
         origin: String,
     ) -> Self {
         Self {

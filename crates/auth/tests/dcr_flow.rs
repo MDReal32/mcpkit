@@ -5,7 +5,8 @@ use reqwest::blocking::Client;
 use tiny_http::{Header, Response, Server};
 use url::Url;
 use usemcpkit_auth::{
-    ClientDetails, CodeExchange, build_authorization_request, discover, exchange_code, register_client,
+    ClientDetails, CodeExchange, TokenRefresh, build_authorization_request, discover, exchange_code, refresh_token,
+    register_client,
 };
 
 const REDIRECT_URI: &str = "http://127.0.0.1:4780/callback";
@@ -81,7 +82,7 @@ fn signs_in_with_dynamic_client_registration() {
         .registration_endpoint
         .clone()
         .expect("registration endpoint");
-    let client = register_client(&http, &registration_endpoint, REDIRECT_URI, &details).expect("register");
+    let client = register_client(&http, &registration_endpoint, REDIRECT_URI, Some(&details)).expect("register");
     assert_eq!(client.client_id, "client-1");
 
     let request = build_authorization_request(
@@ -164,4 +165,24 @@ fn a_server_without_registration_cannot_use_this_flow() {
     let discovery = discover(&Client::new(), &format!("{base}/mcp")).expect("discover");
     handle.join().expect("fake server");
     assert_eq!(discovery.server.registration_endpoint, None);
+}
+
+#[test]
+fn renews_a_token_with_the_refresh_token() {
+    let (base, seen, handle) = start_fake_server(1);
+    let refresh = TokenRefresh {
+        token_endpoint: &format!("{base}/token"),
+        client_id: "client-1",
+        refresh_token: "old-refresh",
+        resource: "https://example.org/mcp",
+    };
+    let token = refresh_token(&Client::new(), &refresh, 1000).expect("refresh");
+    assert_eq!(token.access_token, "tok");
+    assert_eq!(token.refresh_token.as_deref(), Some("ref"));
+    assert_eq!(token.expires_at, Some(4600));
+    handle.join().expect("fake server");
+    let body = &seen.lock().expect("lock")[0].1;
+    assert!(body.contains("grant_type=refresh_token"));
+    assert!(body.contains("refresh_token=old-refresh"));
+    assert!(body.contains("client_id=client-1"));
 }

@@ -15,6 +15,15 @@ pub fn parse_definition(source: &str) -> Result<ServerDefinition, ManifestError>
             return Err(ManifestError::EmptyField(field));
         }
     }
+    let timeouts = [
+        ("timeouts.sign_in_seconds", definition.sign_in_seconds()),
+        ("timeouts.request_seconds", definition.request_seconds()),
+    ];
+    for (field, value) in timeouts {
+        if value == Some(0) {
+            return Err(ManifestError::ZeroTimeout(field));
+        }
+    }
     Ok(definition)
 }
 
@@ -47,6 +56,37 @@ type = "dcr"
                 url: String::from("https://mcp.cloudflare.com/mcp")
             }
         );
+    }
+
+    #[test]
+    fn a_definition_without_timeouts_has_none() {
+        assert_eq!(parse_definition(VALID).expect("valid").timeouts, None);
+    }
+
+    #[test]
+    fn reads_the_timeouts_of_a_service() {
+        let source = format!("{VALID}\n[timeouts]\nsign_in_seconds = 300\nrequest_seconds = 90\n");
+        let definition = parse_definition(&source).expect("valid");
+        assert_eq!(definition.sign_in_seconds(), Some(300));
+        assert_eq!(definition.request_seconds(), Some(90));
+    }
+
+    #[test]
+    fn rejects_a_timeout_of_zero_or_an_unknown_timeout() {
+        let zero = format!("{VALID}\n[timeouts]\nrequest_seconds = 0\n");
+        assert!(matches!(
+            parse_definition(&zero),
+            Err(ManifestError::ZeroTimeout("timeouts.request_seconds"))
+        ));
+        let unknown = format!("{VALID}\n[timeouts]\nforever = 1\n");
+        assert!(matches!(parse_definition(&unknown), Err(ManifestError::Invalid(_))));
+    }
+
+    #[test]
+    fn a_definition_without_timeouts_writes_none() {
+        let definition = parse_definition(VALID).expect("valid");
+        let text = toml::to_string(&definition).expect("toml");
+        assert!(!text.contains("timeouts"), "{text}");
     }
 
     #[test]

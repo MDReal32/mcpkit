@@ -1,41 +1,33 @@
+mod build_web_app;
 mod bundled_definitions;
 mod cli;
 mod client_details;
 mod consts;
 mod credentials_path;
+mod serve;
 mod web;
 
 use std::error::Error;
-use std::time::Duration;
 
 use clap::Parser;
-use reqwest::blocking::Client;
-use usemcpkit_auth::CredentialStore;
 
-use crate::bundled_definitions::bundled_definitions;
+use crate::build_web_app::build_web_app;
 use crate::cli::{Cli, Command};
-use crate::client_details::client_details;
-use crate::consts::{REQUEST_TIMEOUT_SECONDS, WEB_HOST};
-use crate::credentials_path::credentials_path;
-use crate::web::{WebApp, serve_web_app};
+use crate::consts::WEB_HOST;
+use crate::serve::{Gateway, run_stdio};
+use crate::web::serve_web_app;
 
 fn main() -> Result<(), Box<dyn Error + Send + Sync>> {
     match Cli::parse().command {
         Command::Permissions { port } => {
             let address = format!("{WEB_HOST}:{port}");
-            let http = Client::builder()
-                .timeout(Duration::from_secs(REQUEST_TIMEOUT_SECONDS))
-                .user_agent("usemcpkit")
-                .build()?;
-            let app = WebApp::new(
-                bundled_definitions()?,
-                CredentialStore::new(credentials_path()?),
-                http,
-                client_details(),
-                format!("http://{address}"),
-            );
+            let app = build_web_app(&address)?;
             println!("Permissions: http://{address}");
             serve_web_app(&address, &app)
+        }
+        Command::Serve { port } => {
+            let address = format!("{WEB_HOST}:{port}");
+            run_stdio(&Gateway::new(build_web_app(&address)?, address))
         }
     }
 }

@@ -1,8 +1,8 @@
 use base64::Engine;
 use base64::engine::general_purpose::URL_SAFE_NO_PAD;
 
+use super::consts::RANDOM_BYTES;
 use crate::AuthError;
-use crate::consts::RANDOM_BYTES;
 
 /// A random url-safe string for a state or a PKCE verifier.
 pub fn random_token() -> Result<String, AuthError> {

@@ -7,6 +7,6 @@ use crate::ClientDetails;
 pub struct StoredClient {
     pub client_id: String,
     pub redirect_uri: String,
-    #[serde(default)]
-    pub details: ClientDetails,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub details: Option<ClientDetails>,
 }

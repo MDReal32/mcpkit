@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
-members = ["apps/cli", "crates/auth", "crates/manifest"]
+members = ["apps/cli", "crates/auth", "crates/manifest", "crates/upstream"]
 
 [workspace.package]
 version = "0.22.1"
@@ -11,6 +11,7 @@ repository = "https://github.com/MDReal32/mcpkit"
 [workspace.dependencies]
 usemcpkit-auth = { path = "crates/auth" }
 usemcpkit-manifest = { path = "crates/manifest" }
+usemcpkit-upstream = { path = "crates/upstream" }
 base64 = "0.23"
 clap = { version = "4.6", features = ["derive", "env"] }
 getrandom = "0.4"

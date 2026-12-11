@@ -27,7 +27,12 @@ pub fn start_connection(app: &WebApp, name: &str) -> Result<String, WebError> {
     let client_id = match app.store.client(&discovery.server.issuer)? {
         Some(client) if client.redirect_uri == redirect_uri && client.details == app.client_details => client.client_id,
         _ => {
-            let registered = register_client(&app.http, registration_endpoint, &redirect_uri, &app.client_details)?;
+            let registered = register_client(
+                &app.http,
+                registration_endpoint,
+                &redirect_uri,
+                app.client_details.as_ref(),
+            )?;
             app.store.save_client(
                 &discovery.server.issuer,
                 StoredClient {

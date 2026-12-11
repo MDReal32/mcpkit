@@ -1,6 +1,6 @@
 use url::Url;
 
-use crate::random_token::random_token;
+use super::random_token::random_token;
 use crate::{AuthError, AuthorizationServer, Pkce};
 
 /// The url to send the user to, with the secrets that must come back with the answer.
