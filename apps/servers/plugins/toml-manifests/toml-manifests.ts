@@ -2,6 +2,7 @@ import type { Plugin, Rollup } from "vite";
 import { stringify } from "smol-toml";
 
 import { evaluateEntry } from "./evaluate-entry";
+import { toManifest } from "./to-manifest";
 import { validateDefinitions } from "./validate-definitions";
 
 const isEntryChunk = (output: Rollup.OutputAsset | Rollup.OutputChunk): output is Rollup.OutputChunk =>
@@ -22,7 +23,7 @@ export const tomlManifests = (): Plugin => ({
       this.emitFile({
         type: "asset",
         fileName: `${definition.name}.toml`,
-        source: stringify({ ...definition })
+        source: stringify(toManifest(definition))
       });
     }
   }

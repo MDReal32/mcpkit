@@ -45,4 +45,21 @@ describe("validateDefinitions", () => {
   it("refuses a url that is not a url", () => {
     expect(() => validateDefinitions([{ ...valid(), connect: { type: "remote", url: "nope" } }])).toThrow("not a url");
   });
+
+  it("accepts timeouts and returns them", () => {
+    const timeouts = { signInSeconds: 300, requestSeconds: 90 };
+    expect(validateDefinitions([{ ...valid(), timeouts }])[0]?.timeouts).toEqual(timeouts);
+  });
+
+  it("refuses a timeout that is zero, fractional or not a number", () => {
+    for (const value of [0, 1.5, "30", -1]) {
+      expect(() => validateDefinitions([{ ...valid(), timeouts: { requestSeconds: value } }])).toThrow(
+        "whole number of seconds"
+      );
+    }
+  });
+
+  it("refuses an unknown timeout", () => {
+    expect(() => validateDefinitions([{ ...valid(), timeouts: { forever: 1 } }])).toThrow('unknown field "forever"');
+  });
 });

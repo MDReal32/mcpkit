@@ -1,5 +1,6 @@
 import type { Auth } from "./auth";
 import type { Connect } from "./connect";
+import type { Timeouts } from "./timeouts";
 
 export interface ServerDefinition {
   name: string;
@@ -7,4 +8,5 @@ export interface ServerDefinition {
   section: string;
   connect: Connect;
   auth: Auth;
+  timeouts?: Timeouts;
 }

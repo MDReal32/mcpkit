@@ -1,3 +1,3 @@
-import { cloudflare } from "./cloud";
+import { aws, cloudflare } from "./cloud";
 
-export const SERVERS = [cloudflare];
+export const SERVERS = [aws, cloudflare];
