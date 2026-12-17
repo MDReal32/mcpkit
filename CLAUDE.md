@@ -17,8 +17,11 @@ behavior, ask instead.
 ## Commands
 
 - Rust: `cargo fmt --all`, `cargo clippy --workspace --all-targets`, `cargo test --workspace`.
-- `apps/client` and `apps/servers` (Yarn 4): `yarn build`, and in `apps/servers` also `yarn typecheck` and `yarn test`.
-  Rebuild them and commit the `build/` output when their sources change.
+- The root `package.json` is a Yarn 4 workspace over `apps/*`, run through Nx (`nx.json`; targets come from each
+  package's scripts): `yarn install` once, then `yarn build` (servers and client first, then the release binary into
+  `apps/cli/build/usemcpkit`; `build` also runs `typecheck` and `test` first and is cached), `yarn typecheck`,
+  `yarn test`. One project: `yarn nx build @usemcpkit/<name>`. The committed `build/` outputs of `apps/client` and
+  `apps/servers` must be rebuilt and committed when their sources change.
 - Run with a throwaway home: `USEMCPKIT_HOME=tmp/home` (`tmp/` is git-ignored). The real files are in `~/.usemcpkit`.
 
 ## Rules

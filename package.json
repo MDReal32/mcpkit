@@ -1,0 +1,17 @@
+{
+  "name": "usemcpkit",
+  "private": true,
+  "version": "0.22.1",
+  "packageManager": "yarn@4.19.0",
+  "workspaces": [
+    "apps/*"
+  ],
+  "scripts": {
+    "build": "nx run-many -t build",
+    "typecheck": "nx run-many -t typecheck",
+    "test": "nx run-many -t test"
+  },
+  "devDependencies": {
+    "nx": "^24.1.1"
+  }
+}

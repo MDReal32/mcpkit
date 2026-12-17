@@ -3,7 +3,6 @@
   "private": true,
   "type": "module",
   "version": "0.22.1",
-  "packageManager": "yarn@4.19.0",
   "scripts": {
     "build": "vite build --configLoader bundle",
     "typecheck": "tsc --noEmit",

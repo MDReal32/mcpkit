@@ -1,0 +1,15 @@
+{
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "targets": {
+    "build": {
+      "inputs": [
+        "default",
+        "{workspaceRoot}/Cargo.toml",
+        "{workspaceRoot}/Cargo.lock",
+        "{workspaceRoot}/crates/**/*",
+        "{workspaceRoot}/apps/client/build/**/*",
+        "{workspaceRoot}/apps/servers/build/**/*"
+      ]
+    }
+  }
+}
