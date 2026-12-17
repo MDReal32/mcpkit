@@ -28,6 +28,11 @@
     }
   };
 
+  const reload = async () => {
+    servers = await fetchServers();
+    notice = null;
+  };
+
   const select = (server: Server) => {
     selectServer(server.name);
   };
@@ -56,7 +61,7 @@
     {/if}
     {#if selected}
       {#key selected.name}
-        <ServerPanel server={selected} onconnect={connect} />
+        <ServerPanel server={selected} onconnect={connect} onchange={reload} onerror={showError} />
       {/key}
     {/if}
   </main>
