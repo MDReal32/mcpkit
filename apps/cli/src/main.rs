@@ -4,6 +4,7 @@ mod cli;
 mod client_details;
 mod consts;
 mod credentials_path;
+mod embedded_toml_files;
 mod serve;
 mod web;
 

@@ -21,7 +21,7 @@ export const tomlManifests = (): Plugin => ({
     for (const definition of definitions) {
       this.emitFile({
         type: "asset",
-        fileName: `${definition.name}.toml`,
+        fileName: `${definition.section}/${definition.name}.toml`,
         source: definitionToToml(definition)
       });
     }

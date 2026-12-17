@@ -12,6 +12,9 @@ pub enum ManifestError {
     ZeroTimeout(&'static str),
     /// The name is not lowercase letters, digits and dashes starting with a letter.
     InvalidName(String),
+    /// The section is not lowercase letters, digits and dashes starting with a letter. It names the folder of the
+    /// definition's file.
+    InvalidSection(String),
     /// A field that must be a url is not one.
     InvalidUrl(&'static str),
     /// The definition could not be written as TOML.
@@ -31,6 +34,10 @@ impl Display for ManifestError {
                 formatter,
                 "server definition name `{name}` must be lowercase letters, digits and dashes, starting with a letter"
             ),
+            Self::InvalidSection(section) => write!(
+                formatter,
+                "server definition section `{section}` must be lowercase letters, digits and dashes, starting with a letter"
+            ),
             Self::InvalidUrl(field) => write!(formatter, "server definition field `{field}` is not a url"),
             Self::Write(error) => write!(formatter, "server definition could not be written: {error}"),
         }
@@ -42,7 +49,11 @@ impl Error for ManifestError {
         match self {
             Self::Invalid(error) => Some(error),
             Self::Write(error) => Some(error),
-            Self::EmptyField(_) | Self::ZeroTimeout(_) | Self::InvalidName(_) | Self::InvalidUrl(_) => None,
+            Self::EmptyField(_)
+            | Self::ZeroTimeout(_)
+            | Self::InvalidName(_)
+            | Self::InvalidSection(_)
+            | Self::InvalidUrl(_) => None,
         }
     }
 }

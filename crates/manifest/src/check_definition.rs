@@ -31,6 +31,9 @@ pub fn check_definition(definition: &ServerDefinition) -> Result<(), ManifestErr
     if !is_valid_name(&definition.name) {
         return Err(ManifestError::InvalidName(definition.name.clone()));
     }
+    if !is_valid_name(&definition.section) {
+        return Err(ManifestError::InvalidSection(definition.section.clone()));
+    }
     check_url("connect.url", url)?;
     if let Auth::DeviceFlow {
         client_id,

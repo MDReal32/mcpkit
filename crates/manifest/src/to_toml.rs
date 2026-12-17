@@ -43,6 +43,9 @@ mod tests {
         let mut wrong_name = definition();
         wrong_name.name = String::from("Git Hub");
         assert!(matches!(to_toml(&wrong_name), Err(ManifestError::InvalidName(_))));
+        let mut wrong_section = definition();
+        wrong_section.section = String::from("git/../x");
+        assert!(matches!(to_toml(&wrong_section), Err(ManifestError::InvalidSection(_))));
         let mut wrong_url = definition();
         wrong_url.connect = Connect::Remote {
             url: String::from("nope"),
