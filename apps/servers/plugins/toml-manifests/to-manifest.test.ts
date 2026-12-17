@@ -16,6 +16,12 @@ describe("toManifest", () => {
     expect(stringify(toManifest(definition))).not.toContain("timeouts");
   });
 
+  it("writes the device flow client id in snake_case", () => {
+    const toml = stringify(toManifest({ ...definition, auth: { type: "device_flow", clientId: "abc" } }));
+    expect(toml).toContain('type = "device_flow"');
+    expect(toml).toContain('client_id = "abc"');
+  });
+
   it("writes the timeouts in snake_case", () => {
     const toml = stringify(toManifest({ ...definition, timeouts: { signInSeconds: 300, requestSeconds: 90 } }));
     expect(toml).toContain("[timeouts]");

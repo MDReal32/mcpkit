@@ -1,4 +1,4 @@
-use crate::{Connect, ManifestError, Permissions, ServerDefinition};
+use crate::{Auth, Connect, ManifestError, Permissions, ServerDefinition};
 
 /// Parses and checks one server definition from TOML.
 pub fn parse_definition(source: &str) -> Result<ServerDefinition, ManifestError> {
@@ -14,6 +14,11 @@ pub fn parse_definition(source: &str) -> Result<ServerDefinition, ManifestError>
         if value.trim().is_empty() {
             return Err(ManifestError::EmptyField(field));
         }
+    }
+    if let Auth::DeviceFlow { client_id } = &definition.auth
+        && client_id.trim().is_empty()
+    {
+        return Err(ManifestError::EmptyField("auth.client_id"));
     }
     if let Some(Permissions::Url { url }) = &definition.permissions
         && url.trim().is_empty()
@@ -35,7 +40,6 @@ pub fn parse_definition(source: &str) -> Result<ServerDefinition, ManifestError>
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::Auth;
 
     const VALID: &str = r#"
 name = "cloudflare"
@@ -61,6 +65,28 @@ type = "dcr"
                 url: String::from("https://mcp.cloudflare.com/mcp")
             }
         );
+    }
+
+    #[test]
+    fn reads_a_device_flow_client() {
+        let source = VALID.replace("type = \"dcr\"", "type = \"device_flow\"\nclient_id = \"abc\"");
+        assert_eq!(
+            parse_definition(&source).expect("valid").auth,
+            Auth::DeviceFlow {
+                client_id: String::from("abc")
+            }
+        );
+    }
+
+    #[test]
+    fn rejects_a_device_flow_without_a_client_id() {
+        let missing = VALID.replace("type = \"dcr\"", "type = \"device_flow\"");
+        assert!(matches!(parse_definition(&missing), Err(ManifestError::Invalid(_))));
+        let empty = VALID.replace("type = \"dcr\"", "type = \"device_flow\"\nclient_id = \" \"");
+        assert!(matches!(
+            parse_definition(&empty),
+            Err(ManifestError::EmptyField("auth.client_id"))
+        ));
     }
 
     #[test]

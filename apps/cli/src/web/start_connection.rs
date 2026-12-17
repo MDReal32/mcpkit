@@ -15,7 +15,9 @@ pub fn start_connection(app: &WebApp, name: &str) -> Result<String, WebError> {
         .find(|definition| definition.name == name)
         .ok_or_else(|| WebError::UnknownServer(String::from(name)))?;
     let Connect::Remote { url } = &definition.connect;
-    let Auth::Dcr = definition.auth;
+    let Auth::Dcr = definition.auth else {
+        return Err(WebError::UnsupportedAuth(definition.auth.label()));
+    };
 
     let discovery = discover(&app.http, url)?;
     let registration_endpoint = discovery

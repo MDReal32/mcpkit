@@ -6,6 +6,11 @@ use serde::{Deserialize, Serialize};
 pub enum Auth {
     /// OAuth with dynamic client registration (RFC 7591).
     Dcr,
+    /// OAuth device authorization grant (RFC 8628) with a client registered by hand.
+    DeviceFlow {
+        /// The client id of the registered application.
+        client_id: String,
+    },
 }
 
 impl Auth {
@@ -13,6 +18,7 @@ impl Auth {
     pub fn label(&self) -> &'static str {
         match self {
             Self::Dcr => "OAuth (DCR)",
+            Self::DeviceFlow { .. } => "OAuth (device flow)",
         }
     }
 }

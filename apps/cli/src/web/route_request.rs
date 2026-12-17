@@ -37,6 +37,7 @@ fn respond(outcome: Result<WebResponse, WebError>) -> WebResponse {
             let status = match error {
                 WebError::UnknownServer(_) => 404,
                 WebError::Auth(_) => 502,
+                WebError::UnsupportedAuth(_) => 501,
                 _ => 500,
             };
             WebResponse::text(status, &error.to_string())

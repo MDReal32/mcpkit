@@ -42,6 +42,13 @@ describe("validateDefinitions", () => {
     expect(() => validateDefinitions([{ ...valid(), auth: { type: "token" } }])).toThrow("auth.type");
   });
 
+  it("accepts a device flow auth with a client id and refuses one without", () => {
+    const auth = { type: "device_flow", clientId: "abc" };
+    expect(validateDefinitions([{ ...valid(), auth }])[0]?.auth).toEqual(auth);
+    expect(() => validateDefinitions([{ ...valid(), auth: { type: "device_flow" } }])).toThrow("auth.clientId");
+    expect(() => validateDefinitions([{ ...valid(), auth: { type: "dcr", clientId: "abc" } }])).toThrow();
+  });
+
   it("refuses a url that is not a url", () => {
     expect(() => validateDefinitions([{ ...valid(), connect: { type: "remote", url: "nope" } }])).toThrow("not a url");
   });

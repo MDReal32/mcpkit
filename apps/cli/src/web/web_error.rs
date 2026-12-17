@@ -20,6 +20,8 @@ pub enum WebError {
     Denied(String),
     /// The redirect has no code or no state.
     MissingParameter(&'static str),
+    /// The server signs in with a method this app cannot run yet.
+    UnsupportedAuth(&'static str),
     /// The rows could not be written as JSON.
     Json(serde_json::Error),
 }
@@ -40,6 +42,7 @@ impl Display for WebError {
             ),
             Self::Denied(message) => write!(formatter, "the sign-in was not completed: {message}"),
             Self::MissingParameter(name) => write!(formatter, "the redirect has no {name}"),
+            Self::UnsupportedAuth(label) => write!(formatter, "signing in with {label} is not available yet"),
             Self::Json(error) => write!(formatter, "{error}"),
         }
     }
@@ -55,7 +58,8 @@ impl Error for WebError {
             | Self::IssuerMismatch
             | Self::MissingIssuer
             | Self::Denied(_)
-            | Self::MissingParameter(_) => None,
+            | Self::MissingParameter(_)
+            | Self::UnsupportedAuth(_) => None,
         }
     }
 }
