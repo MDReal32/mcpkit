@@ -1,37 +1,10 @@
-:root {
-  color-scheme: light dark;
-  font-family: system-ui, sans-serif;
-}
+@import "tailwindcss";
+@import "./theme/light.css";
+@import "./theme/dark.css";
+@import "./theme/tokens.css";
 
-body {
-  margin: 0;
-}
-
-main {
-  max-width: 56rem;
-  margin: 0 auto;
-  padding: 2rem 1rem;
-}
-
-table {
-  width: 100%;
-  border-collapse: collapse;
-}
-
-th,
-td {
-  padding: 0.6rem 0.75rem;
-  text-align: left;
-  border-bottom: 1px solid color-mix(in srgb, currentColor 18%, transparent);
-}
-
-button {
-  font: inherit;
-  padding: 0.3rem 0.8rem;
-}
-
-.notice {
-  padding: 0.6rem 0.75rem;
-  border: 1px solid color-mix(in srgb, crimson 60%, transparent);
-  border-radius: 0.4rem;
+@layer base {
+  body {
+    @apply bg-page text-content font-sans;
+  }
 }

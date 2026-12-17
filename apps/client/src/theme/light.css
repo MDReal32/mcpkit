@@ -1,0 +1,14 @@
+:root,
+:root[data-theme="light"] {
+  color-scheme: light;
+  --page: #f2f3f5;
+  --surface: #ffffff;
+  --line: #d9dce2;
+  --content: #333c4d;
+  --muted: #656f84;
+  --primary: #66cc8a;
+  --on-primary: #223d30;
+  --secondary: #2367e4;
+  --success: #007f47;
+  --fail: #d32b3e;
+}

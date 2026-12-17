@@ -1,0 +1,13 @@
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --page: #272822;
+  --surface: #31322c;
+  --line: #49483e;
+  --content: #f8f8f2;
+  --muted: #a6a38f;
+  --primary: #66cc8a;
+  --on-primary: #223d30;
+  --secondary: #66d9ef;
+  --success: #66cc8a;
+  --fail: #ff5e99;
+}
