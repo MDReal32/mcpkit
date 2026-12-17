@@ -1,6 +1,7 @@
 <script lang="ts">
-  import { chooseTheme, currentTheme } from "./lib/theme";
-  import type { Theme } from "./lib/theme";
+  import { chooseTheme } from "./choose-theme";
+  import { currentTheme } from "./current-theme";
+  import type { Theme } from "./theme";
 
   let theme = $state<Theme>(currentTheme());
 

@@ -1,9 +1,5 @@
 import type { ServerState } from "./server-state";
-
-export interface StateTone {
-  text: string;
-  dot: string;
-}
+import type { StateTone } from "./state-tone";
 
 export const STATE_TONES: Record<ServerState, StateTone> = {
   connected: { text: "text-success", dot: "bg-success" },

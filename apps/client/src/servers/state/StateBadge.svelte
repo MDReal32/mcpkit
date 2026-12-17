@@ -1,6 +1,6 @@
 <script lang="ts">
-  import type { ServerState } from "./lib/server-state";
-  import { STATE_TONES } from "./lib/state-tone";
+  import type { ServerState } from "./server-state";
+  import { STATE_TONES } from "./const";
 
   interface Props {
     state: ServerState;

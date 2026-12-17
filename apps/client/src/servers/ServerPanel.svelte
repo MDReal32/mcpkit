@@ -1,6 +1,6 @@
 <script lang="ts">
-  import type { Server } from "./lib/server";
-  import StateBadge from "./StateBadge.svelte";
+  import type { Server } from "./server";
+  import StateBadge from "./state/StateBadge.svelte";
 
   interface Props {
     server: Server;

@@ -1,11 +1,14 @@
 <script lang="ts">
   import { onMount } from "svelte";
 
-  import { fetchServers, startConnection } from "./lib/api";
-  import { hashOf, pickServer, selectServer } from "./lib/selected-server";
-  import type { Server } from "./lib/server";
-  import ServerList from "./ServerList.svelte";
-  import ServerPanel from "./ServerPanel.svelte";
+  import { fetchServers } from "./servers/api/fetch-servers";
+  import { startConnection } from "./servers/api/start-connection";
+  import { hashOf } from "./servers/selection/hash-of";
+  import { pickServer } from "./servers/selection/pick-server";
+  import { selectServer } from "./servers/selection/select-server";
+  import type { Server } from "./servers/server";
+  import ServerList from "./servers/ServerList.svelte";
+  import ServerPanel from "./servers/ServerPanel.svelte";
 
   let servers = $state<Server[]>([]);
   let notice = $state<string | null>(null);

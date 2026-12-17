@@ -1,4 +1,4 @@
-import type { ServerState } from "./server-state";
+import type { ServerState } from "./state/server-state";
 
 export interface Server {
   name: string;

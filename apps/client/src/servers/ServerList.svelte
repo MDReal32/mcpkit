@@ -1,7 +1,7 @@
 <script lang="ts">
-  import type { Server } from "./lib/server";
+  import type { Server } from "./server";
   import ServerListItem from "./ServerListItem.svelte";
-  import ThemeToggle from "./ThemeToggle.svelte";
+  import ThemeToggle from "../theme/ThemeToggle.svelte";
 
   interface Props {
     servers: Server[];
