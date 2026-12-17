@@ -1,0 +1,10 @@
+name = "postman"
+title = "Postman"
+section = "api"
+
+[connect]
+type = "remote"
+url = "https://mcp.postman.com/mcp"
+
+[auth]
+type = "dcr"
