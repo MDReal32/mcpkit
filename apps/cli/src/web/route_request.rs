@@ -67,6 +67,10 @@ mod tests {
         assert_eq!(rows[0]["title"], "Cloudflare");
         assert_eq!(rows[0]["auth"], "OAuth (DCR)");
         assert_eq!(rows[0]["state"], "not connected");
+        assert_eq!(
+            rows[0]["permissionsUrl"],
+            "https://dash.cloudflare.com/profile/access-management/authorization"
+        );
     }
 
     #[test]

@@ -1,6 +1,6 @@
 use serde::{Deserialize, Serialize};
 
-use crate::{Auth, Connect, Timeouts};
+use crate::{Auth, Connect, Permissions, Timeouts};
 
 /// One server, described as data. The core reads it and never contains code for a single server.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -16,6 +16,9 @@ pub struct ServerDefinition {
     pub connect: Connect,
     /// How the user signs in.
     pub auth: Auth,
+    /// Where the user manages what the server may do. Not set means no link.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub permissions: Option<Permissions>,
     /// How long to wait on this service. Not set means the defaults of usemcpkit.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub timeouts: Option<Timeouts>,

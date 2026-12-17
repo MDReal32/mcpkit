@@ -8,3 +8,7 @@ url = "https://mcp.cloudflare.com/mcp"
 
 [auth]
 type = "dcr"
+
+[permissions]
+type = "url"
+url = "https://dash.cloudflare.com/profile/access-management/authorization"

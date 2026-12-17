@@ -62,4 +62,16 @@ describe("validateDefinitions", () => {
   it("refuses an unknown timeout", () => {
     expect(() => validateDefinitions([{ ...valid(), timeouts: { forever: 1 } }])).toThrow('unknown field "forever"');
   });
+
+  it("accepts a permissions link", () => {
+    const permissions = { type: "url", url: "https://dash.example.org/tokens" };
+    expect(validateDefinitions([{ ...valid(), permissions }])[0]?.permissions).toEqual(permissions);
+  });
+
+  it("refuses a permissions type that is not supported or a url that is not a url", () => {
+    expect(() => validateDefinitions([{ ...valid(), permissions: { type: "modal" } }])).toThrow("permissions.type");
+    expect(() => validateDefinitions([{ ...valid(), permissions: { type: "url", url: "nope" } }])).toThrow(
+      "not a url"
+    );
+  });
 });

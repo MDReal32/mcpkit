@@ -1,4 +1,4 @@
-use crate::{Connect, ManifestError, ServerDefinition};
+use crate::{Connect, ManifestError, Permissions, ServerDefinition};
 
 /// Parses and checks one server definition from TOML.
 pub fn parse_definition(source: &str) -> Result<ServerDefinition, ManifestError> {
@@ -14,6 +14,11 @@ pub fn parse_definition(source: &str) -> Result<ServerDefinition, ManifestError>
         if value.trim().is_empty() {
             return Err(ManifestError::EmptyField(field));
         }
+    }
+    if let Some(Permissions::Url { url }) = &definition.permissions
+        && url.trim().is_empty()
+    {
+        return Err(ManifestError::EmptyField("permissions.url"));
     }
     let timeouts = [
         ("timeouts.sign_in_seconds", definition.sign_in_seconds()),
@@ -56,6 +61,29 @@ type = "dcr"
                 url: String::from("https://mcp.cloudflare.com/mcp")
             }
         );
+    }
+
+    #[test]
+    fn reads_a_permissions_link() {
+        let source = format!("{VALID}\n[permissions]\ntype = \"url\"\nurl = \"https://example.org/settings\"\n");
+        assert_eq!(
+            parse_definition(&source).expect("valid").permissions,
+            Some(Permissions::Url {
+                url: String::from("https://example.org/settings")
+            })
+        );
+        assert_eq!(parse_definition(VALID).expect("valid").permissions, None);
+    }
+
+    #[test]
+    fn rejects_an_empty_permissions_url_or_an_unknown_permissions_type() {
+        let empty = format!("{VALID}\n[permissions]\ntype = \"url\"\nurl = \" \"\n");
+        assert!(matches!(
+            parse_definition(&empty),
+            Err(ManifestError::EmptyField("permissions.url"))
+        ));
+        let unknown = format!("{VALID}\n[permissions]\ntype = \"modal\"\n");
+        assert!(matches!(parse_definition(&unknown), Err(ManifestError::Invalid(_))));
     }
 
     #[test]

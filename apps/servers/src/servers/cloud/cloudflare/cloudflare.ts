@@ -10,5 +10,9 @@ export const cloudflare = defineServer({
   },
   auth: {
     type: "dcr"
+  },
+  permissions: {
+    type: "url",
+    url: "https://dash.cloudflare.com/profile/access-management/authorization"
   }
 });
