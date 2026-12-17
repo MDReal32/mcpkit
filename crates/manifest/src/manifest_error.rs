@@ -10,6 +10,12 @@ pub enum ManifestError {
     EmptyField(&'static str),
     /// A timeout is zero seconds.
     ZeroTimeout(&'static str),
+    /// The name is not lowercase letters, digits and dashes starting with a letter.
+    InvalidName(String),
+    /// A field that must be a url is not one.
+    InvalidUrl(&'static str),
+    /// The definition could not be written as TOML.
+    Write(toml::ser::Error),
 }
 
 impl Display for ManifestError {
@@ -21,6 +27,12 @@ impl Display for ManifestError {
                 formatter,
                 "server definition field `{field}` must be more than zero seconds"
             ),
+            Self::InvalidName(name) => write!(
+                formatter,
+                "server definition name `{name}` must be lowercase letters, digits and dashes, starting with a letter"
+            ),
+            Self::InvalidUrl(field) => write!(formatter, "server definition field `{field}` is not a url"),
+            Self::Write(error) => write!(formatter, "server definition could not be written: {error}"),
         }
     }
 }
@@ -29,7 +41,8 @@ impl Error for ManifestError {
     fn source(&self) -> Option<&(dyn Error + 'static)> {
         match self {
             Self::Invalid(error) => Some(error),
-            Self::EmptyField(_) | Self::ZeroTimeout(_) => None,
+            Self::Write(error) => Some(error),
+            Self::EmptyField(_) | Self::ZeroTimeout(_) | Self::InvalidName(_) | Self::InvalidUrl(_) => None,
         }
     }
 }

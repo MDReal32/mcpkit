@@ -5,6 +5,7 @@ use crate::{Auth, Connect, Permissions, Timeouts};
 /// One server, described as data. The core reads it and never contains code for a single server.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
+#[cfg_attr(feature = "napi", napi_derive::napi(object))]
 pub struct ServerDefinition {
     /// Stable id, unique across definitions.
     pub name: String,
@@ -27,11 +28,17 @@ pub struct ServerDefinition {
 impl ServerDefinition {
     /// How long a tool call waits for the sign-in, when the definition says so.
     pub fn sign_in_seconds(&self) -> Option<u64> {
-        self.timeouts.as_ref().and_then(|timeouts| timeouts.sign_in_seconds)
+        self.timeouts
+            .as_ref()
+            .and_then(|timeouts| timeouts.sign_in_seconds)
+            .map(u64::from)
     }
 
     /// How long one request to the service may take, when the definition says so.
     pub fn request_seconds(&self) -> Option<u64> {
-        self.timeouts.as_ref().and_then(|timeouts| timeouts.request_seconds)
+        self.timeouts
+            .as_ref()
+            .and_then(|timeouts| timeouts.request_seconds)
+            .map(u64::from)
     }
 }

@@ -1,58 +1,17 @@
-use crate::{Auth, Connect, ManifestError, Permissions, ServerDefinition};
+use crate::check_definition::check_definition;
+use crate::{ManifestError, ServerDefinition};
 
 /// Parses and checks one server definition from TOML.
 pub fn parse_definition(source: &str) -> Result<ServerDefinition, ManifestError> {
     let definition: ServerDefinition = toml::from_str(source).map_err(ManifestError::Invalid)?;
-    let Connect::Remote { url } = &definition.connect;
-    let required = [
-        ("name", &definition.name),
-        ("title", &definition.title),
-        ("section", &definition.section),
-        ("connect.url", url),
-    ];
-    for (field, value) in required {
-        if value.trim().is_empty() {
-            return Err(ManifestError::EmptyField(field));
-        }
-    }
-    if let Auth::DeviceFlow {
-        client_id,
-        device_authorization_endpoint,
-        token_endpoint,
-        ..
-    } = &definition.auth
-    {
-        let device_fields = [
-            ("auth.client_id", client_id),
-            ("auth.device_authorization_endpoint", device_authorization_endpoint),
-            ("auth.token_endpoint", token_endpoint),
-        ];
-        for (field, value) in device_fields {
-            if value.trim().is_empty() {
-                return Err(ManifestError::EmptyField(field));
-            }
-        }
-    }
-    if let Some(Permissions::Url { url }) = &definition.permissions
-        && url.trim().is_empty()
-    {
-        return Err(ManifestError::EmptyField("permissions.url"));
-    }
-    let timeouts = [
-        ("timeouts.sign_in_seconds", definition.sign_in_seconds()),
-        ("timeouts.request_seconds", definition.request_seconds()),
-    ];
-    for (field, value) in timeouts {
-        if value == Some(0) {
-            return Err(ManifestError::ZeroTimeout(field));
-        }
-    }
+    check_definition(&definition)?;
     Ok(definition)
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::{Auth, Connect, Permissions};
 
     const VALID: &str = r#"
 name = "cloudflare"
