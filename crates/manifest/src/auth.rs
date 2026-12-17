@@ -10,6 +10,13 @@ pub enum Auth {
     DeviceFlow {
         /// The client id of the registered application.
         client_id: String,
+        /// Where the code the user enters is requested.
+        device_authorization_endpoint: String,
+        /// Where the token is requested while the user approves.
+        token_endpoint: String,
+        /// The scopes asked for. Empty means none are asked for.
+        #[serde(default, skip_serializing_if = "Vec::is_empty")]
+        scopes: Vec<String>,
     },
 }
 

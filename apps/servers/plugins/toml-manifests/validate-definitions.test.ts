@@ -43,9 +43,17 @@ describe("validateDefinitions", () => {
   });
 
   it("accepts a device flow auth with a client id and refuses one without", () => {
-    const auth = { type: "device_flow", clientId: "abc" };
+    const auth = {
+      type: "device_flow",
+      clientId: "abc",
+      deviceAuthorizationEndpoint: "https://example.org/device",
+      tokenEndpoint: "https://example.org/token",
+      scopes: ["read:user"]
+    };
     expect(validateDefinitions([{ ...valid(), auth }])[0]?.auth).toEqual(auth);
-    expect(() => validateDefinitions([{ ...valid(), auth: { type: "device_flow" } }])).toThrow("auth.clientId");
+    expect(() => validateDefinitions([{ ...valid(), auth: { ...auth, clientId: undefined } }])).toThrow("auth.clientId");
+    expect(() => validateDefinitions([{ ...valid(), auth: { ...auth, tokenEndpoint: "nope" } }])).toThrow("not a url");
+    expect(() => validateDefinitions([{ ...valid(), auth: { ...auth, scopes: [] } }])).toThrow("auth.scopes");
     expect(() => validateDefinitions([{ ...valid(), auth: { type: "dcr", clientId: "abc" } }])).toThrow();
   });
 

@@ -15,10 +15,23 @@ pub fn parse_definition(source: &str) -> Result<ServerDefinition, ManifestError>
             return Err(ManifestError::EmptyField(field));
         }
     }
-    if let Auth::DeviceFlow { client_id } = &definition.auth
-        && client_id.trim().is_empty()
+    if let Auth::DeviceFlow {
+        client_id,
+        device_authorization_endpoint,
+        token_endpoint,
+        ..
+    } = &definition.auth
     {
-        return Err(ManifestError::EmptyField("auth.client_id"));
+        let device_fields = [
+            ("auth.client_id", client_id),
+            ("auth.device_authorization_endpoint", device_authorization_endpoint),
+            ("auth.token_endpoint", token_endpoint),
+        ];
+        for (field, value) in device_fields {
+            if value.trim().is_empty() {
+                return Err(ManifestError::EmptyField(field));
+            }
+        }
     }
     if let Some(Permissions::Url { url }) = &definition.permissions
         && url.trim().is_empty()
@@ -54,6 +67,12 @@ url = "https://mcp.cloudflare.com/mcp"
 type = "dcr"
 "#;
 
+    const DEVICE_FLOW: &str = r#"type = "device_flow"
+client_id = "abc"
+device_authorization_endpoint = "https://example.org/device"
+token_endpoint = "https://example.org/token"
+scopes = ["read:user"]"#;
+
     #[test]
     fn parses_a_valid_definition() {
         let definition = parse_definition(VALID).expect("valid definition");
@@ -69,23 +88,36 @@ type = "dcr"
 
     #[test]
     fn reads_a_device_flow_client() {
-        let source = VALID.replace("type = \"dcr\"", "type = \"device_flow\"\nclient_id = \"abc\"");
+        let source = VALID.replace("type = \"dcr\"", DEVICE_FLOW);
         assert_eq!(
             parse_definition(&source).expect("valid").auth,
             Auth::DeviceFlow {
-                client_id: String::from("abc")
+                client_id: String::from("abc"),
+                device_authorization_endpoint: String::from("https://example.org/device"),
+                token_endpoint: String::from("https://example.org/token"),
+                scopes: vec![String::from("read:user")],
             }
         );
+        let without_scopes = VALID.replace("type = \"dcr\"", &DEVICE_FLOW.replace("scopes = [\"read:user\"]", ""));
+        assert!(matches!(
+            parse_definition(&without_scopes).expect("valid").auth,
+            Auth::DeviceFlow { scopes, .. } if scopes.is_empty()
+        ));
     }
 
     #[test]
     fn rejects_a_device_flow_without_a_client_id() {
         let missing = VALID.replace("type = \"dcr\"", "type = \"device_flow\"");
         assert!(matches!(parse_definition(&missing), Err(ManifestError::Invalid(_))));
-        let empty = VALID.replace("type = \"dcr\"", "type = \"device_flow\"\nclient_id = \" \"");
+        let empty = VALID.replace("type = \"dcr\"", &DEVICE_FLOW.replace("\"abc\"", "\" \""));
         assert!(matches!(
             parse_definition(&empty),
             Err(ManifestError::EmptyField("auth.client_id"))
+        ));
+        let no_endpoint = VALID.replace("type = \"dcr\"", &DEVICE_FLOW.replace("https://example.org/token", ""));
+        assert!(matches!(
+            parse_definition(&no_endpoint),
+            Err(ManifestError::EmptyField("auth.token_endpoint"))
         ));
     }
 

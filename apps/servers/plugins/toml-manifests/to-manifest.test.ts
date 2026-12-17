@@ -1,6 +1,7 @@
 import { stringify } from "smol-toml";
 import { describe, expect, it } from "vitest";
 
+import type { Auth } from "../../src/types";
 import { toManifest } from "./to-manifest";
 
 const definition = {
@@ -17,9 +18,19 @@ describe("toManifest", () => {
   });
 
   it("writes the device flow client id in snake_case", () => {
-    const toml = stringify(toManifest({ ...definition, auth: { type: "device_flow", clientId: "abc" } }));
+    const auth: Auth = {
+      type: "device_flow",
+      clientId: "abc",
+      deviceAuthorizationEndpoint: "https://example.org/device",
+      tokenEndpoint: "https://example.org/token",
+      scopes: ["read:user"]
+    };
+    const toml = stringify(toManifest({ ...definition, auth }));
     expect(toml).toContain('type = "device_flow"');
     expect(toml).toContain('client_id = "abc"');
+    expect(toml).toContain('device_authorization_endpoint = "https://example.org/device"');
+    expect(toml).toContain('token_endpoint = "https://example.org/token"');
+    expect(toml).toContain('scopes = [ "read:user" ]');
   });
 
   it("writes the timeouts in snake_case", () => {
