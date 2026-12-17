@@ -11,7 +11,7 @@ pub struct ServerDefinition {
     pub name: String,
     /// Name shown to the user.
     pub title: String,
-    /// The section the server is listed under.
+    /// The section the server is listed under, with its deeper levels separated by `/` (`orgs/atlassian`).
     pub section: String,
     /// How the core reaches the server.
     pub connect: Connect,

@@ -36,7 +36,7 @@ impl Display for ManifestError {
             ),
             Self::InvalidSection(section) => write!(
                 formatter,
-                "server definition section `{section}` must be lowercase letters, digits and dashes, starting with a letter"
+                "server definition section `{section}` must be names of lowercase letters, digits and dashes, starting with a letter, separated by `/`"
             ),
             Self::InvalidUrl(field) => write!(formatter, "server definition field `{field}` is not a url"),
             Self::Write(error) => write!(formatter, "server definition could not be written: {error}"),

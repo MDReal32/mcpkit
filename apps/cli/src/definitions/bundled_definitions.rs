@@ -8,7 +8,7 @@ use super::embedded_toml_files::embedded_toml_files;
 static BUNDLED: Dir = include_dir!("$CARGO_MANIFEST_DIR/../servers/build");
 
 /// The server definitions that ship inside the binary: every `.toml` file the servers build produced, one folder per
-/// section.
+/// section, with a subfolder per deeper level.
 pub fn bundled_definitions() -> Result<Vec<ServerDefinition>, Box<dyn Error + Send + Sync>> {
     let files = embedded_toml_files(&BUNDLED);
     let mut definitions = Vec::with_capacity(files.len());
@@ -43,11 +43,7 @@ mod tests {
         for file in files {
             let definition = parse_definition(file.contents_utf8().expect("utf-8")).expect("definition");
             let stem = file.path().file_stem().and_then(|stem| stem.to_str());
-            let folder = file
-                .path()
-                .parent()
-                .and_then(|parent| parent.file_name())
-                .and_then(|name| name.to_str());
+            let folder = file.path().parent().and_then(|parent| parent.to_str());
             assert_eq!(stem, Some(definition.name.as_str()));
             assert_eq!(folder, Some(definition.section.as_str()));
         }

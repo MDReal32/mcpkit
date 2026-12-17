@@ -1,5 +1,6 @@
 use super::check_url::check_url;
 use super::is_valid_name::is_valid_name;
+use super::is_valid_section::is_valid_section;
 use crate::{Auth, Connect, ManifestError, Permissions, ServerDefinition};
 
 /// Checks the rules every server definition follows, whether it was read from TOML or written in TypeScript.
@@ -19,7 +20,7 @@ pub fn check_definition(definition: &ServerDefinition) -> Result<(), ManifestErr
     if !is_valid_name(&definition.name) {
         return Err(ManifestError::InvalidName(definition.name.clone()));
     }
-    if !is_valid_name(&definition.section) {
+    if !is_valid_section(&definition.section) {
         return Err(ManifestError::InvalidSection(definition.section.clone()));
     }
     check_url("connect.url", url)?;
