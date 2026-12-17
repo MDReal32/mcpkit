@@ -1,6 +1,6 @@
 use serde::{Deserialize, Serialize};
 
-use crate::{Auth, Connect, Permissions, Timeouts};
+use crate::{Auth, Connect, Permissions, SelfHostedProduct, Timeouts};
 
 /// One server, described as data. The core reads it and never contains code for a single server.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -23,6 +23,9 @@ pub struct ServerDefinition {
     /// How long to wait on this service. Not set means the defaults of usemcpkit.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub timeouts: Option<Timeouts>,
+    /// The products users also run on their own host. Not set means the service is reached only at `connect`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub self_hosted: Option<Vec<SelfHostedProduct>>,
 }
 
 impl ServerDefinition {

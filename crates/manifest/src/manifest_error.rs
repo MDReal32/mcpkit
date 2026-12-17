@@ -17,6 +17,12 @@ pub enum ManifestError {
     InvalidSection(String),
     /// A field that must be a url is not one.
     InvalidUrl(&'static str),
+    /// A field that must be a path on a host does not start with `/`.
+    InvalidPath(&'static str),
+    /// A field that must be a dotted version (`10.0`) is not one.
+    InvalidVersion(&'static str),
+    /// Two self-hosted products have the same name.
+    DuplicateProduct(String),
     /// The definition could not be written as TOML.
     Write(toml::ser::Error),
 }
@@ -39,6 +45,15 @@ impl Display for ManifestError {
                 "server definition section `{section}` must be names of lowercase letters, digits and dashes, starting with a letter, separated by `/`"
             ),
             Self::InvalidUrl(field) => write!(formatter, "server definition field `{field}` is not a url"),
+            Self::InvalidPath(field) => write!(formatter, "server definition field `{field}` must start with `/`"),
+            Self::InvalidVersion(field) => write!(
+                formatter,
+                "server definition field `{field}` must be a dotted version such as `10.0`"
+            ),
+            Self::DuplicateProduct(name) => write!(
+                formatter,
+                "server definition lists the self-hosted product `{name}` twice"
+            ),
             Self::Write(error) => write!(formatter, "server definition could not be written: {error}"),
         }
     }
@@ -53,7 +68,10 @@ impl Error for ManifestError {
             | Self::ZeroTimeout(_)
             | Self::InvalidName(_)
             | Self::InvalidSection(_)
-            | Self::InvalidUrl(_) => None,
+            | Self::InvalidUrl(_)
+            | Self::InvalidPath(_)
+            | Self::InvalidVersion(_)
+            | Self::DuplicateProduct(_) => None,
         }
     }
 }

@@ -28,6 +28,7 @@ mod tests {
             },
             permissions: None,
             timeouts: None,
+            self_hosted: None,
         }
     }
 

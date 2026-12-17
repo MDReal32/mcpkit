@@ -1,3 +1,4 @@
+use super::check_self_hosted::check_self_hosted;
 use super::check_url::check_url;
 use super::is_valid_name::is_valid_name;
 use super::is_valid_section::is_valid_section;
@@ -49,6 +50,9 @@ pub fn check_definition(definition: &ServerDefinition) -> Result<(), ManifestErr
             return Err(ManifestError::EmptyField("permissions.url"));
         }
         check_url("permissions.url", url)?;
+    }
+    if let Some(products) = &definition.self_hosted {
+        check_self_hosted(products)?;
     }
     let timeouts = [
         ("timeouts.sign_in_seconds", definition.sign_in_seconds()),
