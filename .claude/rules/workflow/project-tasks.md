@@ -13,6 +13,8 @@ The owner keeps the work in the GitHub Project **UseMCPKit** (https://github.com
   for. Add the task before the first change. If a task for it already exists, use that one.
 * Assign every task to `MDReal32`.
 * Set Status to **In Progress**, and set **Area** and **Kind**. Leave **Priority** empty unless the owner gives it.
+* A task in **In Progress** or later is an issue in `MDReal32/mcpkit`, never a draft. Drafts are only for **Inbox** and
+  **Todo**: turn a draft into an issue when its work starts.
 * The title says what is being done, in a few words. The body holds the goal and the facts already known: urls, findings,
   open questions.
 
@@ -20,16 +22,16 @@ The owner keeps the work in the GitHub Project **UseMCPKit** (https://github.com
 
 * An idea or a later step the owner mentions without starting it goes in as a task with Status **Inbox**.
 * A question only the owner can answer (a text, a name, a number) goes in with Kind **Decision**.
-* When the work is committed on a branch with a pull request, turn the draft into an issue in `MDReal32/mcpkit` and add
-  `Closes #<issue>` to the pull request description. The task stays **In Progress** until the pull request is merged;
-  merging closes the issue and the project moves it to **Done**.
+* When the work is committed on a branch with a pull request, add `Closes #<issue>` to the pull request description and
+  move the task to **In Review**. It stays there until the pull request is merged; merging closes the issue and the
+  project moves it to **Done**.
 * A conversation, a short answer or a status check needs no task.
 
 ## Fields
 
 | Field    | Options                                            |
 |----------|----------------------------------------------------|
-| Status   | Inbox, Todo, In Progress, Done                     |
+| Status   | Inbox, Todo, In Progress, In Review, Done          |
 | Area     | Servers, Auth, CLI, Page, Build & CI, Brand, Docs  |
 | Kind     | Feature, Bug, Idea, Decision                       |
 | Priority | Now, Next, Later                                   |
