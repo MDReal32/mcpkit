@@ -24,6 +24,14 @@ pub enum WebError {
     Clipboard { reason: String, code: String, url: String },
     /// The server signs in with a method this app cannot run yet.
     UnsupportedAuth(&'static str),
+    /// The request asks for something this app cannot do as it is: the message says why.
+    BadRequest(String),
+    /// No self-hosted site (or product of one) has this name.
+    UnknownSite(String),
+    /// A self-hosted host could not be reached or did not answer as expected.
+    Host { host: String, reason: String },
+    /// A self-hosted host did not accept the personal access token.
+    TokenRefused(String),
     /// The rows could not be written as JSON.
     Json(serde_json::Error),
 }
@@ -49,6 +57,10 @@ impl Display for WebError {
                 "the code could not be copied ({reason}); enter the code {code} at {url} and approve the sign-in"
             ),
             Self::UnsupportedAuth(label) => write!(formatter, "signing in with {label} is not available yet"),
+            Self::BadRequest(message) => write!(formatter, "{message}"),
+            Self::UnknownSite(name) => write!(formatter, "nothing is added as {name}"),
+            Self::Host { host, reason } => write!(formatter, "{host} could not be reached: {reason}"),
+            Self::TokenRefused(host) => write!(formatter, "{host} did not accept the personal access token"),
             Self::Json(error) => write!(formatter, "{error}"),
         }
     }
@@ -66,7 +78,11 @@ impl Error for WebError {
             | Self::Denied(_)
             | Self::MissingParameter(_)
             | Self::UnsupportedAuth(_)
-            | Self::Clipboard { .. } => None,
+            | Self::Clipboard { .. }
+            | Self::BadRequest(_)
+            | Self::UnknownSite(_)
+            | Self::Host { .. }
+            | Self::TokenRefused(_) => None,
         }
     }
 }

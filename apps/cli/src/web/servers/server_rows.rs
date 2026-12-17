@@ -2,6 +2,7 @@ use serde::Serialize;
 use usemcpkit_auth::{ConnectionState, unix_now};
 use usemcpkit_manifest::Permissions;
 
+use crate::web::self_hosted::{SelfHostedRow, self_hosted_row_of};
 use crate::web::{WebApp, WebError};
 
 /// One line of the servers table.
@@ -15,6 +16,8 @@ struct ServerRow<'a> {
     state: &'static str,
     #[serde(skip_serializing_if = "Option::is_none")]
     permissions_url: Option<&'a str>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    self_hosted: Option<SelfHostedRow<'a>>,
 }
 
 /// The `/api/servers` body: every server with its sign-in state.
@@ -33,6 +36,7 @@ pub fn server_rows(app: &WebApp) -> Result<String, WebError> {
                 Some(Permissions::Url { url }) => Some(url),
                 None => None,
             },
+            self_hosted: self_hosted_row_of(app, definition)?,
         });
     }
     Ok(serde_json::to_string(&rows)?)

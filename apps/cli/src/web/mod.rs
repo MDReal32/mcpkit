@@ -2,6 +2,7 @@ mod build_web_app;
 mod connection;
 mod consts;
 mod http;
+mod self_hosted;
 mod servers;
 #[cfg(test)]
 mod test_app;

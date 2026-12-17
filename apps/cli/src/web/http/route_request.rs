@@ -1,30 +1,42 @@
 use super::consts::{HTML_TYPE, INDEX_HTML, JSON_TYPE};
 use super::web_response::WebResponse;
 use crate::web::connection::{CALLBACK_PATH, handle_callback, start_connection};
+use crate::web::self_hosted::{add_self_hosted, check_self_hosted, remove_self_hosted, replace_self_hosted_token};
 use crate::web::servers::server_rows;
 use crate::web::{WebApp, WebError};
 
 /// Picks the answer for a request.
-pub fn route_request(app: &WebApp, method: &str, target: &str) -> WebResponse {
+pub fn route_request(app: &WebApp, method: &str, target: &str, body: &str) -> WebResponse {
     let (path, query) = target.split_once('?').unwrap_or((target, ""));
-    match (method, path) {
-        ("GET", "/") => WebResponse::ok(HTML_TYPE, String::from(INDEX_HTML)),
-        ("GET", "/api/servers") => respond(server_rows(app).map(|body| WebResponse::ok(JSON_TYPE, body))),
-        ("GET", CALLBACK_PATH) => handle_callback(app, query),
-        ("POST", _) => match connect_target(path) {
-            Some(name) => respond(
-                start_connection(app, name)
-                    .map(|url| WebResponse::ok(JSON_TYPE, serde_json::json!({ "url": url }).to_string())),
-            ),
-            None => WebResponse::text(404, "not found"),
-        },
-        ("GET", _) => WebResponse::text(404, "not found"),
+    if method == "GET" && path == CALLBACK_PATH {
+        return handle_callback(app, query);
+    }
+    let segments: Vec<&str> = path.trim_start_matches('/').split('/').collect();
+    match (method, segments.as_slice()) {
+        ("GET", [""]) => WebResponse::ok(HTML_TYPE, String::from(INDEX_HTML)),
+        ("GET", ["api", "servers"]) => respond(server_rows(app).map(|body| WebResponse::ok(JSON_TYPE, body))),
+        ("POST", ["api", "servers", server, "connect"]) => respond(
+            start_connection(app, server)
+                .map(|url| WebResponse::ok(JSON_TYPE, serde_json::json!({ "url": url }).to_string())),
+        ),
+        ("POST", ["api", "servers", server, "self-hosted", "check"]) => respond(
+            check_self_hosted(app, server, body)
+                .and_then(|result| Ok(WebResponse::ok(JSON_TYPE, serde_json::to_string(&result)?))),
+        ),
+        ("POST", ["api", "servers", server, "self-hosted"]) => respond(add_self_hosted(app, server, body).map(done)),
+        ("PUT", ["api", "servers", server, "self-hosted", name, product, "token"]) => {
+            respond(replace_self_hosted_token(app, server, name, product, body).map(done))
+        }
+        ("DELETE", ["api", "servers", server, "self-hosted", name]) => {
+            respond(remove_self_hosted(app, server, name).map(done))
+        }
+        ("GET" | "POST" | "PUT" | "DELETE", _) => WebResponse::text(404, "not found"),
         _ => WebResponse::text(405, "method not allowed"),
     }
 }
 
-fn connect_target(path: &str) -> Option<&str> {
-    path.strip_prefix("/api/servers/")?.strip_suffix("/connect")
+fn done(_: ()) -> WebResponse {
+    WebResponse::ok(JSON_TYPE, String::from("{}"))
 }
 
 fn respond(outcome: Result<WebResponse, WebError>) -> WebResponse {
@@ -32,8 +44,9 @@ fn respond(outcome: Result<WebResponse, WebError>) -> WebResponse {
         Ok(response) => response,
         Err(error) => {
             let status = match error {
-                WebError::UnknownServer(_) => 404,
-                WebError::Auth(_) => 502,
+                WebError::UnknownServer(_) | WebError::UnknownSite(_) => 404,
+                WebError::BadRequest(_) | WebError::TokenRefused(_) => 400,
+                WebError::Auth(_) | WebError::Host { .. } => 502,
                 WebError::UnsupportedAuth(_) => 501,
                 _ => 500,
             };
@@ -50,7 +63,7 @@ mod tests {
     #[test]
     fn serves_the_page() {
         let (app, _) = test_app("page");
-        let response = route_request(&app, "GET", "/");
+        let response = route_request(&app, "GET", "/", "");
         assert_eq!(response.status, 200);
         assert_eq!(response.content_type, "text/html; charset=utf-8");
         assert!(response.body.contains("<div id=\"app\">"));
@@ -59,7 +72,7 @@ mod tests {
     #[test]
     fn lists_the_servers_as_not_connected_at_first() {
         let (app, _) = test_app("rows");
-        let response = route_request(&app, "GET", "/api/servers");
+        let response = route_request(&app, "GET", "/api/servers", "");
         assert_eq!(response.content_type, "application/json");
         let rows: serde_json::Value = serde_json::from_str(&response.body).expect("json");
         assert_eq!(rows[0]["title"], "Cloudflare");
@@ -74,21 +87,168 @@ mod tests {
     #[test]
     fn answers_not_found_and_method_not_allowed() {
         let (app, _) = test_app("errors");
-        assert_eq!(route_request(&app, "GET", "/missing").status, 404);
-        assert_eq!(route_request(&app, "POST", "/").status, 404);
-        assert_eq!(route_request(&app, "DELETE", "/").status, 405);
+        assert_eq!(route_request(&app, "GET", "/missing", "").status, 404);
+        assert_eq!(route_request(&app, "POST", "/", "").status, 404);
+        assert_eq!(route_request(&app, "PATCH", "/", "").status, 405);
     }
 
     #[test]
     fn connecting_an_unknown_server_is_not_found() {
         let (app, _) = test_app("unknown");
-        assert_eq!(route_request(&app, "POST", "/api/servers/nothing/connect").status, 404);
+        assert_eq!(
+            route_request(&app, "POST", "/api/servers/nothing/connect", "").status,
+            404
+        );
+    }
+
+    fn self_hosted_app(label: &str) -> WebApp {
+        let (app, _) = test_app(label);
+        let definition = usemcpkit_manifest::parse_definition(
+            r#"
+name = "rovo"
+title = "Rovo (Atlassian)"
+section = "orgs/atlassian"
+
+[connect]
+type = "remote"
+url = "https://mcp.atlassian.com/v1/mcp"
+
+[auth]
+type = "dcr"
+
+[[self_hosted]]
+name = "jira"
+title = "Jira"
+version_path = "/rest/applinks/1.0/manifest"
+version_field = "version"
+user_path = "/rest/api/2/myself"
+user_field = "name"
+openapi_from = "10.0"
+local_program = "mcp-atlassian"
+token_page = "/secure/ViewProfile.jspa"
+"#,
+        )
+        .expect("definition");
+        WebApp::new(
+            vec![definition],
+            app.store,
+            app.http,
+            None,
+            String::from("http://127.0.0.1:4780"),
+        )
+    }
+
+    /// A Jira host on 9.4.3 that accepts only the token `good`, answering `requests` requests.
+    fn fake_jira(requests: usize) -> (String, std::thread::JoinHandle<()>) {
+        let server = tiny_http::Server::http("127.0.0.1:0").expect("bind");
+        let host = format!("http://{}", server.server_addr().to_ip().expect("ip"));
+        let handle = std::thread::spawn(move || {
+            for _ in 0..requests {
+                let request = server.recv().expect("request");
+                let token = request
+                    .headers()
+                    .iter()
+                    .find(|header| header.field.equiv("Authorization"))
+                    .map(|header| header.value.to_string());
+                let (status, body) = match (request.url(), token.as_deref()) {
+                    ("/rest/applinks/1.0/manifest", _) => (200, r#"{"version":"9.4.3"}"#),
+                    ("/rest/api/2/myself", Some("Bearer good")) => (200, r#"{"name":"user"}"#),
+                    _ => (401, "{}"),
+                };
+                request
+                    .respond(tiny_http::Response::from_string(body).with_status_code(status))
+                    .expect("respond");
+            }
+        });
+        (host, handle)
+    }
+
+    #[test]
+    fn adds_lists_replaces_and_removes_a_self_hosted_site() {
+        let app = self_hosted_app("self-hosted");
+        let (host, handle) = fake_jira(10);
+        let form = |token: &str| {
+            serde_json::json!({ "name": "cybernet", "products": { "jira": { "host": host, "token": token } } })
+                .to_string()
+        };
+
+        let check = |token: &str| {
+            let body = serde_json::json!({ "product": "jira", "host": host, "token": token }).to_string();
+            route_request(&app, "POST", "/api/servers/rovo/self-hosted/check", &body)
+        };
+        let checked = check("good");
+        assert_eq!(checked.status, 200, "{}", checked.body);
+        assert_eq!(
+            serde_json::from_str::<serde_json::Value>(&checked.body).expect("json"),
+            serde_json::json!({ "version": "9.4.3", "tools": "mcp-atlassian (local)" })
+        );
+        assert_eq!(check("bad").status, 400);
+
+        let refused = route_request(&app, "POST", "/api/servers/rovo/self-hosted", &form("bad"));
+        assert_eq!(refused.status, 400, "{}", refused.body);
+        assert!(refused.body.contains("did not accept"), "{}", refused.body);
+
+        let added = route_request(&app, "POST", "/api/servers/rovo/self-hosted", &form("good"));
+        assert_eq!(added.status, 200, "{}", added.body);
+        let again = route_request(&app, "POST", "/api/servers/rovo/self-hosted", &form("good"));
+        assert_eq!(again.status, 400);
+
+        let rows = route_request(&app, "GET", "/api/servers", "");
+        assert!(!rows.body.contains("good"), "the token reached the page: {}", rows.body);
+        let rows: serde_json::Value = serde_json::from_str(&rows.body).expect("json");
+        let site = &rows[0]["selfHosted"]["sites"][0];
+        assert_eq!(site["name"], "cybernet");
+        assert_eq!(site["hosts"][0]["version"], "9.4.3");
+        assert_eq!(site["hosts"][0]["tools"], "mcp-atlassian (local)");
+        assert_eq!(
+            rows[0]["selfHosted"]["products"][0]["tokenPage"],
+            "/secure/ViewProfile.jspa"
+        );
+
+        let replaced = route_request(
+            &app,
+            "PUT",
+            "/api/servers/rovo/self-hosted/cybernet/jira/token",
+            r#"{"token":"good"}"#,
+        );
+        assert_eq!(replaced.status, 200, "{}", replaced.body);
+        handle.join().expect("fake host");
+
+        assert_eq!(
+            route_request(&app, "DELETE", "/api/servers/rovo/self-hosted/cybernet", "").status,
+            200
+        );
+        assert_eq!(
+            route_request(&app, "DELETE", "/api/servers/rovo/self-hosted/cybernet", "").status,
+            404
+        );
+    }
+
+    #[test]
+    fn refuses_a_bad_self_hosted_form() {
+        let app = self_hosted_app("self-hosted-form");
+        let post = |body: &str| route_request(&app, "POST", "/api/servers/rovo/self-hosted", body).status;
+        assert_eq!(post("not json"), 400);
+        assert_eq!(post(r#"{"name":"Cyber Net","products":{}}"#), 400);
+        assert_eq!(post(r#"{"name":"cybernet","products":{}}"#), 400);
+        assert_eq!(
+            post(r#"{"name":"cybernet","products":{"bamboo":{"host":"x.org","token":"t"}}}"#),
+            400
+        );
+        assert_eq!(
+            post(r#"{"name":"cybernet","products":{"jira":{"host":"x.org","token":" "}}}"#),
+            400
+        );
+        assert_eq!(
+            route_request(&app, "POST", "/api/servers/cloudflare/self-hosted", "{}").status,
+            404
+        );
     }
 
     #[test]
     fn a_callback_with_an_unknown_state_goes_back_with_an_error() {
         let (app, _) = test_app("state");
-        let response = route_request(&app, "GET", "/callback?code=c&state=forged");
+        let response = route_request(&app, "GET", "/callback?code=c&state=forged", "");
         assert_eq!(response.status, 302);
         assert!(response.location.expect("location").starts_with("/?error="));
     }
