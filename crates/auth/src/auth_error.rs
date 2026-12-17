@@ -11,6 +11,8 @@ pub enum AuthError {
     Status { url: String, status: u16 },
     /// The server does not offer something the sign-in needs.
     Unsupported(&'static str),
+    /// The user or the server ended a device sign-in without a token. Holds the error code the server gave.
+    DeviceRejected(String),
     /// A value is not usable.
     Invalid(String),
     /// The system could not provide random bytes.
@@ -29,6 +31,7 @@ impl Display for AuthError {
             Self::Http(error) => write!(formatter, "request failed: {error}"),
             Self::Status { url, status } => write!(formatter, "{url} answered {status}"),
             Self::Unsupported(what) => write!(formatter, "the server does not support {what}"),
+            Self::DeviceRejected(reason) => write!(formatter, "the sign-in ended without a token: {reason}"),
             Self::Invalid(message) => write!(formatter, "{message}"),
             Self::Random(message) => write!(formatter, "no random bytes: {message}"),
             Self::Io(error) => write!(formatter, "credentials file: {error}"),
@@ -45,7 +48,11 @@ impl Error for AuthError {
             Self::Io(error) => Some(error),
             Self::Read(error) => Some(error),
             Self::Write(error) => Some(error),
-            Self::Status { .. } | Self::Unsupported(_) | Self::Invalid(_) | Self::Random(_) => None,
+            Self::Status { .. }
+            | Self::Unsupported(_)
+            | Self::DeviceRejected(_)
+            | Self::Invalid(_)
+            | Self::Random(_) => None,
         }
     }
 }
