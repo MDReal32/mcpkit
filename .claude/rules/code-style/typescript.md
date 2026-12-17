@@ -41,6 +41,7 @@ paths:
 
 ## Modules, files and public boundaries
 
+* TypeScript, Node included, is organized by domain: folders under `src/` are domains, each owning its files and its `const.ts`, and files of different domains do not share a folder.
 * Do not deep-import internal implementation details from another feature or package; use its public boundary.
 * Do not create barrel files that blindly re-export everything. Public exports must be deliberate.
 * TypeScript module and folder names use lowercase kebab-case unless a framework-specific rule overrides it.
