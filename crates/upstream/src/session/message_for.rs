@@ -1,5 +1,6 @@
 use serde_json::Value;
 
+use super::events::events;
 use crate::UpstreamError;
 
 /// Finds the JSON-RPC message that answers a request in a response body (plain JSON or server-sent events) and
@@ -39,26 +40,6 @@ pub fn message_for(body: &str, event_stream: bool, id: u64) -> Result<Value, Ups
         }
     }
     Err(UpstreamError::Protocol(format!("no answer to request {id}")))
-}
-
-/// The data of every event of a server-sent events body.
-fn events(body: &str) -> Vec<String> {
-    let mut events = Vec::new();
-    let mut data: Vec<&str> = Vec::new();
-    for line in body.lines() {
-        if line.is_empty() {
-            if !data.is_empty() {
-                events.push(data.join("\n"));
-                data.clear();
-            }
-        } else if let Some(value) = line.strip_prefix("data:") {
-            data.push(value.strip_prefix(' ').unwrap_or(value));
-        }
-    }
-    if !data.is_empty() {
-        events.push(data.join("\n"));
-    }
-    events
 }
 
 #[cfg(test)]

@@ -3,9 +3,9 @@ use std::time::Duration;
 use reqwest::blocking::{Client, RequestBuilder, Response};
 use serde_json::{Value, json};
 
+use super::consts::{CLIENT_NAME, EVENT_STREAM, PROTOCOL_VERSION, SESSION_HEADER, VERSION_HEADER};
+use super::message_for::message_for;
 use crate::UpstreamError;
-use crate::consts::{CLIENT_NAME, EVENT_STREAM, PROTOCOL_VERSION, SESSION_HEADER, VERSION_HEADER};
-use crate::message_for::message_for;
 
 /// One Streamable HTTP session with a remote MCP server.
 #[derive(Debug)]

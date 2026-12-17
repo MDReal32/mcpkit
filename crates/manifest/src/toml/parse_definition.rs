@@ -1,4 +1,4 @@
-use crate::check_definition::check_definition;
+use crate::check::check_definition;
 use crate::{ManifestError, ServerDefinition};
 
 /// Parses and checks one server definition from TOML.

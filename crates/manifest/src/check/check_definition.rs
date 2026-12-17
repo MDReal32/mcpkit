@@ -1,18 +1,6 @@
-use url::Url;
-
+use super::check_url::check_url;
+use super::is_valid_name::is_valid_name;
 use crate::{Auth, Connect, ManifestError, Permissions, ServerDefinition};
-
-fn is_valid_name(name: &str) -> bool {
-    let mut characters = name.chars();
-    characters.next().is_some_and(|first| first.is_ascii_lowercase())
-        && characters.all(|character| character.is_ascii_lowercase() || character.is_ascii_digit() || character == '-')
-}
-
-fn check_url(field: &'static str, value: &str) -> Result<(), ManifestError> {
-    Url::parse(value)
-        .map(|_| ())
-        .map_err(|_| ManifestError::InvalidUrl(field))
-}
 
 /// Checks the rules every server definition follows, whether it was read from TOML or written in TypeScript.
 pub fn check_definition(definition: &ServerDefinition) -> Result<(), ManifestError> {

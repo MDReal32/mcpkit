@@ -1,4 +1,4 @@
-use crate::check_definition::check_definition;
+use crate::check::check_definition;
 use crate::{ManifestError, ServerDefinition};
 
 /// Checks a server definition and writes it as the TOML the binary embeds.
