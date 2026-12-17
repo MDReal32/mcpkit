@@ -1,3 +1,3 @@
-import type { ServerDefinition } from "./types";
+import type { ServerDefinition } from "@usemcpkit/bindings";
 
 export const defineServer = (definition: ServerDefinition) => definition;

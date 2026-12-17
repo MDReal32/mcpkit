@@ -11,6 +11,10 @@ behavior, ask instead.
 - `apps/client`: the Svelte 5 page, built into one HTML file (`build/index.html`, committed) that the binary embeds.
 - `apps/servers`: server definitions in TypeScript (`defineServer`), built by a Vite plugin into one TOML file per server
   (`build/*.toml`, committed) that the binary embeds. A new server needs no Rust change.
+- `apps/bindings`: the napi-rs bindings of `crates/manifest`. The definition types (`ServerDefinition`, `Auth`, ...) and
+  `definitionToToml`, which checks a definition and writes its TOML, exist once in Rust and reach TypeScript from here:
+  never write them again in TypeScript. Its `build/` (native addon and generated `.d.ts`) is not committed; `typecheck`,
+  `test` and `build` of `apps/servers` build it first.
 - `crates/manifest`: the TOML definition types. `crates/auth`: OAuth sign-in (discovery, registration, PKCE, refresh) and
   the credentials file. `crates/upstream`: a client for remote MCP servers over Streamable HTTP.
 
