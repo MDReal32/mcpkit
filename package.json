@@ -9,7 +9,8 @@
   "scripts": {
     "build": "nx run-many -t build",
     "typecheck": "nx run-many -t typecheck",
-    "test": "nx run-many -t test"
+    "test": "nx run-many -t test",
+    "lint": "nx run-many -t lint"
   },
   "devDependencies": {
     "nx": "^24.1.1"

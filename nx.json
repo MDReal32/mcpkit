@@ -20,6 +20,11 @@
       "dependsOn": ["^build"],
       "inputs": ["default", "^default"],
       "cache": true
+    },
+    "lint": {
+      "dependsOn": ["^build"],
+      "inputs": ["default", "^default"],
+      "cache": true
     }
   }
 }

@@ -1616,13 +1616,10 @@ __metadata:
 "@usemcpkit/cli@workspace:apps/cli":
   version: 0.0.0-use.local
   resolution: "@usemcpkit/cli@workspace:apps/cli"
-  dependencies:
-    "@usemcpkit/client": "workspace:*"
-    "@usemcpkit/servers": "workspace:*"
   languageName: unknown
   linkType: soft
 
-"@usemcpkit/client@workspace:*, @usemcpkit/client@workspace:apps/client":
+"@usemcpkit/client@workspace:apps/client":
   version: 0.0.0-use.local
   resolution: "@usemcpkit/client@workspace:apps/client"
   dependencies:
@@ -1637,7 +1634,7 @@ __metadata:
   languageName: unknown
   linkType: soft
 
-"@usemcpkit/servers@workspace:*, @usemcpkit/servers@workspace:apps/servers":
+"@usemcpkit/servers@workspace:apps/servers":
   version: 0.0.0-use.local
   resolution: "@usemcpkit/servers@workspace:apps/servers"
   dependencies:
