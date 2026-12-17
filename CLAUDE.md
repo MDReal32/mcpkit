@@ -32,5 +32,6 @@ behavior, ask instead.
 ## Rules
 
 - Code style rules are in `.claude/rules/code-style/`, one file per technology.
+- Every piece of work starts as a task in the UseMCPKit GitHub Project: `.claude/rules/workflow/project-tasks.md`.
 - Never print a token or anything else from `credentials.toml`; mask it.
 - Never add a `Co-Authored-By` line (or any other attribution trailer) to commit messages.
