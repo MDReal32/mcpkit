@@ -8,9 +8,9 @@ behavior, ask instead.
 
 - `apps/cli` (binary `usemcpkit`): `permissions` opens the web page that lists servers and signs them in; `serve` is the
   MCP server over stdio with the tools `search` and `execute`.
-- `apps/client`: the Svelte 5 page, built into one HTML file (`build/index.html`, committed) that the binary embeds.
+- `apps/client`: the Svelte 5 page, built into one HTML file (`build/index.html`) that the binary embeds.
 - `apps/servers`: server definitions in TypeScript (`defineServer`), built by a Vite plugin into one TOML file per server
-  (`build/*.toml`, committed) that the binary embeds. A new server needs no Rust change.
+  (`build/<section>/<name>.toml`) that the binary embeds. A new server needs no Rust change.
 - `apps/bindings`: the napi-rs bindings of `crates/manifest`. The definition types (`ServerDefinition`, `Auth`, ...) and
   `definitionToToml`, which checks a definition and writes its TOML, exist once in Rust and reach TypeScript from here:
   never write them again in TypeScript. Its `build/` (native addon and generated `.d.ts`) is not committed; `typecheck`,
@@ -24,8 +24,9 @@ behavior, ask instead.
 - The root `package.json` is a Yarn 4 workspace over `apps/*`, run through Nx (`nx.json`; targets come from each
   package's scripts): `yarn install` once, then `yarn build` (servers and client first, then the release binary into
   `apps/cli/build/usemcpkit`; `build` also runs `typecheck` and `test` first and is cached), `yarn typecheck`,
-  `yarn test`. One project: `yarn nx build @usemcpkit/<name>`. The committed `build/` outputs of `apps/client` and
-  `apps/servers` must be rebuilt and committed when their sources change.
+  `yarn test`. One project: `yarn nx build @usemcpkit/<name>`. No `build/` output is committed: `apps/cli`
+  depends on `apps/client` and `apps/servers` (`implicitDependencies`), so Nx builds what the binary embeds first.
+  Plain `cargo` commands need those outputs, so run `yarn build` once first; `yarn test` also runs `cargo test`.
 - Run with a throwaway home: `USEMCPKIT_HOME=tmp/home` (`tmp/` is git-ignored). The real files are in `~/.usemcpkit`.
 
 ## Rules
