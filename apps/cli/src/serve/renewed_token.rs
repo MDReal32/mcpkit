@@ -1,5 +1,5 @@
 use usemcpkit_auth::StoredToken;
-use usemcpkit_manifest::ServerDefinition;
+use usemcpkit_manifest::{Auth, ServerDefinition};
 
 use crate::web::{LogLevel, log_event};
 
@@ -14,7 +14,7 @@ pub fn renewed_token(
     definition: &ServerDefinition,
     old: &StoredToken,
 ) -> Result<StoredToken, ServeError> {
-    if old.refresh_token.is_some() {
+    if old.refresh_token.is_some() && definition.auth == Auth::Dcr {
         match refresh_stored(gateway, definition, old) {
             Ok(token) => return Ok(token),
             Err(error) => log_event(

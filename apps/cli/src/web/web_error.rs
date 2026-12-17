@@ -20,6 +20,8 @@ pub enum WebError {
     Denied(String),
     /// The redirect has no code or no state.
     MissingParameter(&'static str),
+    /// The code of a device sign-in could not be copied. The sign-in is still running: the user can enter the code.
+    Clipboard { reason: String, code: String, url: String },
     /// The server signs in with a method this app cannot run yet.
     UnsupportedAuth(&'static str),
     /// The rows could not be written as JSON.
@@ -42,6 +44,10 @@ impl Display for WebError {
             ),
             Self::Denied(message) => write!(formatter, "the sign-in was not completed: {message}"),
             Self::MissingParameter(name) => write!(formatter, "the redirect has no {name}"),
+            Self::Clipboard { reason, code, url } => write!(
+                formatter,
+                "the code could not be copied ({reason}); enter the code {code} at {url} and approve the sign-in"
+            ),
             Self::UnsupportedAuth(label) => write!(formatter, "signing in with {label} is not available yet"),
             Self::Json(error) => write!(formatter, "{error}"),
         }
@@ -59,7 +65,8 @@ impl Error for WebError {
             | Self::MissingIssuer
             | Self::Denied(_)
             | Self::MissingParameter(_)
-            | Self::UnsupportedAuth(_) => None,
+            | Self::UnsupportedAuth(_)
+            | Self::Clipboard { .. } => None,
         }
     }
 }

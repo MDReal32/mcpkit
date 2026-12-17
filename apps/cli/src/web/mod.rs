@@ -1,6 +1,7 @@
 mod check_issuer;
 mod complete_connection;
 mod consts;
+mod copy_to_clipboard;
 mod finish_connection;
 mod format_log_line;
 mod format_time;
@@ -9,6 +10,7 @@ mod log_event;
 mod log_level;
 mod parse_callback_query;
 mod pending_connection;
+mod poll_in_background;
 mod request_server;
 mod route_request;
 mod serve_in_background;
@@ -16,6 +18,8 @@ mod serve_requests;
 mod serve_web_app;
 mod server_rows;
 mod start_connection;
+mod start_device_connection;
+mod start_redirect_connection;
 mod take_pending;
 #[cfg(test)]
 pub mod test_app;
