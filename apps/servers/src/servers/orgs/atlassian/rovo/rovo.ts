@@ -1,4 +1,5 @@
 import { defineServer } from "../../../../define-server";
+import { DATA_CENTER_PRODUCTS } from "./const";
 
 export const rovo = defineServer({
   name: "rovo",
@@ -14,5 +15,6 @@ export const rovo = defineServer({
   permissions: {
     type: "url",
     url: "https://id.atlassian.com/manage-profile/apps"
-  }
+  },
+  selfHosted: DATA_CENTER_PRODUCTS
 });
