@@ -7,8 +7,7 @@
         "{workspaceRoot}/Cargo.toml",
         "{workspaceRoot}/Cargo.lock",
         "{workspaceRoot}/crates/**/*",
-        "{workspaceRoot}/apps/client/build/**/*",
-        "{workspaceRoot}/apps/servers/build/**/*"
+        { "dependentTasksOutputFiles": "**/*" }
       ]
     }
   }
