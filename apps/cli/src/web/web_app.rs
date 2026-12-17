@@ -5,7 +5,7 @@ use reqwest::blocking::Client;
 use usemcpkit_auth::{ClientDetails, CredentialStore};
 use usemcpkit_manifest::ServerDefinition;
 
-use super::pending_connection::PendingConnection;
+use crate::web::connection::{CALLBACK_PATH, PendingConnection};
 
 /// Everything the permissions web app works with.
 #[derive(Debug)]
@@ -40,6 +40,6 @@ impl WebApp {
 
     /// The redirect uri registered for every server.
     pub fn redirect_uri(&self) -> String {
-        format!("{}{}", self.origin, crate::consts::CALLBACK_PATH)
+        format!("{}{}", self.origin, CALLBACK_PATH)
     }
 }

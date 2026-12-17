@@ -1,34 +1,17 @@
-mod check_issuer;
-mod complete_connection;
+mod build_web_app;
+mod connection;
 mod consts;
-mod copy_to_clipboard;
-mod finish_connection;
-mod format_log_line;
-mod format_time;
-mod handle_callback;
-mod log_event;
-mod log_level;
-mod parse_callback_query;
-mod pending_connection;
-mod poll_in_background;
-mod request_server;
-mod route_request;
-mod serve_in_background;
-mod serve_requests;
-mod serve_web_app;
-mod server_rows;
-mod start_connection;
-mod start_device_connection;
-mod start_redirect_connection;
-mod take_pending;
+mod http;
+mod servers;
 #[cfg(test)]
-pub mod test_app;
+mod test_app;
 mod web_app;
 mod web_error;
-mod web_response;
 
-pub use log_event::log_event;
-pub use log_level::LogLevel;
-pub use serve_in_background::serve_in_background;
-pub use serve_web_app::serve_web_app;
+pub use build_web_app::build_web_app;
+pub use consts::{DEFAULT_WEB_PORT, WEB_HOST};
+pub use http::{serve_in_background, serve_web_app};
+#[cfg(test)]
+pub use test_app::test_app;
 pub use web_app::WebApp;
+pub use web_error::WebError;

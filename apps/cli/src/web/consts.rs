@@ -1,5 +1,5 @@
-pub const INDEX_HTML: &str = include_str!("../../../client/build/index.html");
+/// The address the permissions web app listens on. Local only.
+pub const WEB_HOST: &str = "127.0.0.1";
 
-pub const HTML_TYPE: &str = "text/html; charset=utf-8";
-pub const JSON_TYPE: &str = "application/json";
-pub const TEXT_TYPE: &str = "text/plain; charset=utf-8";
+/// The default port of the permissions web app.
+pub const DEFAULT_WEB_PORT: u16 = 4780;
