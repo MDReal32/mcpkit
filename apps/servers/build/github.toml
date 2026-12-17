@@ -1,0 +1,14 @@
+name = "github"
+title = "GitHub"
+section = "git"
+
+[connect]
+type = "remote"
+url = "https://api.githubcopilot.com/mcp/"
+
+[auth]
+type = "device_flow"
+client_id = "Ov23liIy5pi85X0MzBqr"
+device_authorization_endpoint = "https://github.com/login/device/code"
+token_endpoint = "https://github.com/login/oauth/access_token"
+scopes = [ "read:user", "repo" ]
