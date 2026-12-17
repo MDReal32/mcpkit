@@ -168,6 +168,32 @@ fn a_server_without_registration_cannot_use_this_flow() {
 }
 
 #[test]
+fn a_server_without_resource_metadata_is_signed_in_at_its_origin() {
+    let server = Server::http("127.0.0.1:0").expect("bind");
+    let base = format!("http://{}", server.server_addr().to_ip().expect("ip"));
+    let origin = base.clone();
+    let handle = thread::spawn(move || {
+        for _ in 0..2 {
+            let request = server.recv().expect("request");
+            let response = if request.url() == "/.well-known/oauth-authorization-server" {
+                Response::from_string(format!(
+                    r#"{{"issuer":"{origin}","authorization_endpoint":"{origin}/v1/authorize","token_endpoint":"{origin}/v1/token","registration_endpoint":"{origin}/v1/register"}}"#
+                ))
+            } else {
+                Response::from_string("Not Found").with_status_code(404)
+            };
+            request.respond(response.with_header(json_header())).expect("respond");
+        }
+    });
+    let discovery = discover(&Client::new(), &format!("{base}/v1/mcp")).expect("discover");
+    handle.join().expect("fake server");
+    assert_eq!(discovery.resource, format!("{base}/v1/mcp"));
+    assert!(discovery.scopes.is_empty());
+    assert_eq!(discovery.server.issuer, base);
+    assert_eq!(discovery.server.token_endpoint, format!("{base}/v1/token"));
+}
+
+#[test]
 fn renews_a_token_with_the_refresh_token() {
     let (base, seen, handle) = start_fake_server(1);
     let refresh = TokenRefresh {

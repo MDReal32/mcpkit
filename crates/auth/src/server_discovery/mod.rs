@@ -2,6 +2,8 @@ mod authorization_server;
 mod discover;
 mod discovery;
 mod fetch_json;
+mod find_protected_resource;
+mod origin_resource;
 mod protected_resource;
 mod well_known_url;
 
