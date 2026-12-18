@@ -9,34 +9,42 @@
   import SiteDetails from "./self-hosted/SiteDetails.svelte";
   import { siteTab } from "./self-hosted/site-tab";
   import PanelTabs from "./self-hosted/tabs/PanelTabs.svelte";
+  import { selectServer } from "./selection/select-server";
   import type { Server } from "./server";
   import StateBadge from "./state/StateBadge.svelte";
 
   interface Props {
     server: Server;
+    site: string | null;
     onconnect: (server: Server) => void;
     onchange: () => Promise<void>;
     onerror: (error: unknown) => void;
   }
 
-  const { server, onconnect, onchange, onerror }: Props = $props();
+  const { server, site, onconnect, onchange, onerror }: Props = $props();
   const connected = $derived(server.state === "connected");
 
-  let active = $state(CLOUD_TAB);
   let adding = $state(false);
+  let showingNew = $state(false);
   let deleting = $state<string | null>(null);
 
+  const activeSite = $derived(server.selfHosted?.sites.find((entry) => entry.name === site));
+  const active = $derived(showingNew ? NEW_TAB : activeSite ? siteTab(activeSite.name) : CLOUD_TAB);
   const onCloud = $derived(!server.selfHosted || active === CLOUD_TAB);
-  const activeSite = $derived(server.selfHosted?.sites.find((site) => siteTab(site.name) === active));
+
+  const openSite = (name: string | null) => {
+    showingNew = false;
+    selectServer(server.name, name);
+  };
 
   const startAdding = () => {
     adding = true;
-    active = NEW_TAB;
+    showingNew = true;
   };
 
   const cancelAdding = () => {
     adding = false;
-    active = CLOUD_TAB;
+    openSite(null);
   };
 
   const add = async (name: string, products: Record<string, HostForm>) => {
@@ -44,7 +52,7 @@
       await addSite(server.name, name, products);
       await onchange();
       adding = false;
-      active = siteTab(name);
+      openSite(name);
       return true;
     } catch (error) {
       onerror(error);
@@ -70,7 +78,7 @@
     deleting = null;
     try {
       await removeSite(server.name, name);
-      active = CLOUD_TAB;
+      openSite(null);
       await onchange();
     } catch (error) {
       onerror(error);
@@ -105,7 +113,8 @@
       sites={server.selfHosted.sites}
       {adding}
       {active}
-      onpick={(tab) => (active = tab)}
+      onpick={openSite}
+      onpicknew={() => (showingNew = true)}
       onadd={startAdding}
       oncancel={cancelAdding}
       ondelete={(name) => (deleting = name)}

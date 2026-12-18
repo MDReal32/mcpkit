@@ -3,8 +3,8 @@
 
   import { fetchServers } from "./servers/api/fetch-servers";
   import { startConnection } from "./servers/api/start-connection";
-  import { hashOf } from "./servers/selection/hash-of";
   import { pickServer } from "./servers/selection/pick-server";
+  import { routeOf } from "./servers/selection/route-of";
   import { selectServer } from "./servers/selection/select-server";
   import type { Server } from "./servers/server";
   import ServerList from "./servers/ServerList.svelte";
@@ -12,9 +12,9 @@
 
   let servers = $state<Server[]>([]);
   let notice = $state<string | null>(null);
-  let hash = $state(hashOf());
+  let route = $state(routeOf());
 
-  const selected = $derived(pickServer(servers, hash));
+  const selected = $derived(pickServer(servers, route.server));
 
   const showError = (error: unknown) => {
     notice = error instanceof Error ? error.message : String(error);
@@ -51,7 +51,7 @@
   });
 </script>
 
-<svelte:window onhashchange={() => (hash = hashOf())} />
+<svelte:window onhashchange={() => (route = routeOf())} />
 
 <div class="md:flex">
   <ServerList {servers} {selected} onselect={select} />
@@ -61,7 +61,7 @@
     {/if}
     {#if selected}
       {#key selected.name}
-        <ServerPanel server={selected} onconnect={connect} onchange={reload} onerror={showError} />
+        <ServerPanel server={selected} site={route.site} onconnect={connect} onchange={reload} onerror={showError} />
       {/key}
     {/if}
   </main>

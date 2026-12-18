@@ -8,21 +8,22 @@
     sites: SelfHostedSite[];
     adding: boolean;
     active: string;
-    onpick: (tab: string) => void;
+    onpick: (site: string | null) => void;
+    onpicknew: () => void;
     onadd: () => void;
     oncancel: () => void;
     ondelete: (site: string) => void;
   }
 
-  const { sites, adding, active, onpick, onadd, oncancel, ondelete }: Props = $props();
+  const { sites, adding, active, onpick, onpicknew, onadd, oncancel, ondelete }: Props = $props();
 </script>
 
 <nav class="flex flex-wrap items-end gap-1 border-b border-line px-8">
-  <TabButton active={active === CLOUD_TAB} onpick={() => onpick(CLOUD_TAB)}>Cloud</TabButton>
+  <TabButton active={active === CLOUD_TAB} onpick={() => onpick(null)}>Cloud</TabButton>
   {#each sites as site (site.name)}
     <TabButton
       active={active === siteTab(site.name)}
-      onpick={() => onpick(siteTab(site.name))}
+      onpick={() => onpick(site.name)}
       onclose={() => ondelete(site.name)}
       closeLabel="Delete {site.name}"
     >
@@ -30,7 +31,7 @@
     </TabButton>
   {/each}
   {#if adding}
-    <TabButton active={active === NEW_TAB} onpick={() => onpick(NEW_TAB)} onclose={oncancel} closeLabel="Close">New</TabButton>
+    <TabButton active={active === NEW_TAB} onpick={onpicknew} onclose={oncancel} closeLabel="Close">New</TabButton>
   {/if}
   <button type="button" class="cursor-pointer px-3 py-2 text-lg leading-none text-muted hover:text-content" aria-label="Add" title="Add" onclick={onadd}>
     +
