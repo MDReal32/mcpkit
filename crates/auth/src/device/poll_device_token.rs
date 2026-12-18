@@ -25,6 +25,7 @@ pub fn poll_device_token(http: &Client, request: &DeviceTokenRequest) -> Result<
                 refresh_token: answer.refresh_token,
                 expires_at: answer.expires_in.map(|seconds| unix_now() + seconds),
                 scope: answer.scope,
+                client_id: Some(String::from(request.client_id)),
             });
         }
         match answer.error.as_deref() {

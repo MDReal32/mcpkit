@@ -22,5 +22,6 @@ pub fn refresh_token(http: &Client, refresh: &TokenRefresh, now: u64) -> Result<
             .or_else(|| Some(String::from(refresh.refresh_token))),
         expires_at: token.expires_in.map(|seconds| now + seconds),
         scope: token.scope,
+        client_id: Some(String::from(refresh.client_id)),
     })
 }

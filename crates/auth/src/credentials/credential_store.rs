@@ -117,6 +117,7 @@ mod tests {
             refresh_token: None,
             expires_at: Some(10),
             scope: Some(String::from("user:read")),
+            client_id: Some(String::from("client-1")),
         }
     }
 

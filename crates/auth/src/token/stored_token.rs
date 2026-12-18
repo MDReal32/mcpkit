@@ -13,6 +13,10 @@ pub struct StoredToken {
     pub expires_at: Option<u64>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub scope: Option<String>,
+    /// The client the token was issued to, which must also refresh it. A later registration does not change it. Not
+    /// set on tokens saved before it was kept.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub client_id: Option<String>,
 }
 
 impl StoredToken {
@@ -34,6 +38,7 @@ mod tests {
             refresh_token: None,
             expires_at,
             scope: None,
+            client_id: None,
         }
     }
 

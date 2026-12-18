@@ -22,5 +22,6 @@ pub fn exchange_code(http: &Client, exchange: &CodeExchange, now: u64) -> Result
         refresh_token: token.refresh_token,
         expires_at: token.expires_in.map(|seconds| now + seconds),
         scope: token.scope,
+        client_id: Some(String::from(exchange.client_id)),
     })
 }

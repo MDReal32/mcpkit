@@ -123,6 +123,7 @@ fn signs_in_with_dynamic_client_registration() {
     let token = exchange_code(&http, &exchange, 1000).expect("token");
     assert_eq!(token.access_token, "tok");
     assert_eq!(token.expires_at, Some(4600));
+    assert_eq!(token.client_id.as_deref(), Some("client-1"));
     assert_eq!(token.refresh_token.as_deref(), Some("ref"));
 
     handle.join().expect("fake server");
@@ -206,6 +207,7 @@ fn renews_a_token_with_the_refresh_token() {
     assert_eq!(token.access_token, "tok");
     assert_eq!(token.refresh_token.as_deref(), Some("ref"));
     assert_eq!(token.expires_at, Some(4600));
+    assert_eq!(token.client_id.as_deref(), Some("client-1"));
     handle.join().expect("fake server");
     let body = &seen.lock().expect("lock")[0].1;
     assert!(body.contains("grant_type=refresh_token"));

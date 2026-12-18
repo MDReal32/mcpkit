@@ -41,6 +41,7 @@ mod tests {
             refresh_token: refresh_token.map(String::from),
             expires_at,
             scope: None,
+            client_id: None,
         }
     }
 
