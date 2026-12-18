@@ -1,9 +1,12 @@
 <script lang="ts">
   import { checkHost } from "./api/check-host";
+  import { findHost } from "./api/find-host";
   import type { CheckOutcome } from "./check-outcome";
+  import { FIND_DELAY_MS } from "./const";
   import type { HostForm } from "./host-form";
+  import type { HostLookup } from "./host-lookup";
   import type { SelfHostedProduct } from "./self-hosted-product";
-  import { tokenPageUrl } from "./token-page-url";
+  import TokenLinks from "./TokenLinks.svelte";
 
   interface Props {
     server: string;
@@ -18,6 +21,8 @@
   let saving = $state(false);
   let checking = $state<Record<string, boolean>>({});
   let outcomes = $state<Record<string, CheckOutcome>>({});
+  let lookups = $state<Record<string, HostLookup>>({});
+  const findTimers: Record<string, ReturnType<typeof setTimeout>> = {};
 
   const formOf = (product: string) => forms[product] ?? { host: "", token: "" };
 
@@ -25,6 +30,31 @@
     forms = { ...forms, [product]: { ...formOf(product), [field]: value } };
     const { [product]: _, ...others } = outcomes;
     outcomes = others;
+  };
+
+  const find = async (product: string, host: string) => {
+    lookups = { ...lookups, [product]: { state: "finding" } };
+    try {
+      const found = await findHost(server, product, host);
+      if (formOf(product).host === host) {
+        lookups = { ...lookups, [product]: { state: "found", found } };
+      }
+    } catch (error) {
+      if (formOf(product).host === host) {
+        const reason = error instanceof Error ? error.message : String(error);
+        lookups = { ...lookups, [product]: { state: "failed", reason } };
+      }
+    }
+  };
+
+  const setHost = (product: string, host: string) => {
+    setField(product, "host", host);
+    clearTimeout(findTimers[product]);
+    const { [product]: _, ...others } = lookups;
+    lookups = others;
+    if (host.trim() !== "") {
+      findTimers[product] = setTimeout(() => find(product, host), FIND_DELAY_MS);
+    }
   };
 
   const check = async (product: string) => {
@@ -65,17 +95,29 @@
   <input id="site-name" class="rounded-lg border border-line bg-page px-3 py-1.5" bind:value={name} required autocomplete="off" />
   {#each products as product (product.name)}
     {@const form = formOf(product.name)}
-    {@const tokenPage = tokenPageUrl(form.host, product.tokenPage)}
+    {@const lookup = lookups[product.name]}
+
     <h2 class="col-span-2 pt-3 font-semibold">{product.title}</h2>
     <label class="text-muted" for="{product.name}-host">Host</label>
-    <input
-      id="{product.name}-host"
-      class="rounded-lg border border-line bg-page px-3 py-1.5"
-      placeholder="{product.name}.company.com"
-      autocomplete="off"
-      value={form.host}
-      oninput={(event) => setField(product.name, "host", event.currentTarget.value)}
-    />
+    <div class="flex items-center gap-2">
+      <input
+        id="{product.name}-host"
+        class="min-w-0 flex-1 rounded-lg border border-line bg-page px-3 py-1.5"
+        placeholder="{product.name}.company.com"
+        autocomplete="off"
+        value={form.host}
+        oninput={(event) => setHost(product.name, event.currentTarget.value)}
+      />
+      {#if lookup?.state === "found"}
+        <span class="text-success" title={lookup.found.version ?? undefined}>✓ {lookup.found.version ?? ""}</span>
+      {:else if lookup?.state === "finding"}
+        <span class="text-muted">…</span>
+      {/if}
+    </div>
+    {#if lookup?.state === "failed"}
+      <span></span>
+      <p class="text-fail">✗ {lookup.reason}</p>
+    {/if}
     <label class="text-muted" for="{product.name}-token">Token</label>
     <div class="flex gap-2">
       <input
@@ -104,9 +146,9 @@
         <p class="text-fail">✗ {outcome.reason}</p>
       {/if}
     {/if}
-    {#if tokenPage}
+    {#if lookup?.state === "found"}
       <span></span>
-      <a class="text-secondary underline" href={tokenPage} target="_blank" rel="noopener noreferrer">Create a personal access token ↗</a>
+      <TokenLinks host={form.host} pages={product.tokenPages} />
     {/if}
   {/each}
   <div class="col-span-2 flex justify-end pt-3">

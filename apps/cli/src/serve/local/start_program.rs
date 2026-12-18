@@ -8,6 +8,8 @@ use crate::definitions::REQUEST_TIMEOUT_SECONDS;
 use crate::log::{LogLevel, log_event};
 use crate::runtime::{ensure_program, program_command};
 use crate::serve::protocol::Progress;
+use usemcpkit_manifest::LocalProgram;
+
 use crate::serve::sites::SiteTarget;
 use crate::serve::{Gateway, ServeError};
 use crate::web::host_url;
@@ -17,9 +19,9 @@ use crate::web::host_url;
 pub fn start_program(
     gateway: &Gateway,
     site: &SiteTarget,
+    program: &LocalProgram,
     progress: &Progress,
 ) -> Result<(RunningProgram, Option<String>), ServeError> {
-    let program = &site.product.local_program;
     let mut note = None;
     let executable = ensure_program(&gateway.web.http, &gateway.runtime, program, || {
         let text = install_note(&program.package, &site.name);

@@ -25,7 +25,7 @@ pub fn self_hosted_row_of<'a>(
             hosts: site
                 .into_iter()
                 .map(|(product, stored)| HostRow {
-                    tools: tools_of(products, &product, &stored.version),
+                    tools: tools_of(products, &product, &stored.version, stored.mcp),
                     product,
                     host: stored.host,
                     version: stored.version,
@@ -40,7 +40,7 @@ pub fn self_hosted_row_of<'a>(
             .map(|product| ProductRow {
                 name: &product.name,
                 title: &product.title,
-                token_page: &product.token_page,
+                token_pages: &product.token_pages,
             })
             .collect(),
         sites,

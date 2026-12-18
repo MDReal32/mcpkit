@@ -2,6 +2,7 @@
   import StateBadge from "../state/StateBadge.svelte";
   import type { SelfHostedProduct } from "./self-hosted-product";
   import type { SelfHostedSite } from "./self-hosted-site";
+  import TokenLinks from "./TokenLinks.svelte";
 
   interface Props {
     site: SelfHostedSite;
@@ -14,6 +15,8 @@
   let tokens = $state<Record<string, string>>({});
 
   const titleOf = (product: string) => products.find((candidate) => candidate.name === product)?.title ?? product;
+
+  const tokenPagesOf = (product: string) => products.find((candidate) => candidate.name === product)?.tokenPages ?? [];
 
   const replace = async (event: SubmitEvent, product: string) => {
     event.preventDefault();
@@ -53,6 +56,8 @@
           />
           <button type="submit" class="cursor-pointer rounded-lg border border-secondary px-3.5 py-1.5 text-secondary">Replace</button>
         </div>
+        <span></span>
+        <div class="pt-3"><TokenLinks host={host.host} pages={tokenPagesOf(host.product)} /></div>
       </form>
     </section>
   {/each}

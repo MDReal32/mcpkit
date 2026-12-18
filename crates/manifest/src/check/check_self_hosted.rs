@@ -1,6 +1,7 @@
 use std::collections::BTreeSet;
 
 use super::check_local_program::check_local_program;
+use super::check_token_pages::check_token_pages;
 use super::is_valid_name::is_valid_name;
 use crate::{ManifestError, SelfHostedProduct, version_numbers};
 
@@ -18,7 +19,6 @@ pub fn check_self_hosted(products: &[SelfHostedProduct]) -> Result<(), ManifestE
             ("self_hosted.user_path", &product.user_path),
             ("self_hosted.user_field", &product.user_field),
             ("self_hosted.openapi_from", &product.openapi_from),
-            ("self_hosted.token_page", &product.token_page),
         ];
         for (field, value) in required {
             if value.trim().is_empty() {
@@ -32,11 +32,11 @@ pub fn check_self_hosted(products: &[SelfHostedProduct]) -> Result<(), ManifestE
             return Err(ManifestError::DuplicateProduct(product.name.clone()));
         }
         let paths = [
-            ("self_hosted.version_path", &product.version_path),
-            ("self_hosted.user_path", &product.user_path),
-            ("self_hosted.token_page", &product.token_page),
+            ("self_hosted.version_path", Some(&product.version_path)),
+            ("self_hosted.user_path", Some(&product.user_path)),
+            ("self_hosted.mcp_path", product.mcp_path.as_ref()),
         ];
-        for (field, path) in paths {
+        for (field, path) in paths.into_iter().filter_map(|(field, path)| Some((field, path?))) {
             if !path.starts_with('/') {
                 return Err(ManifestError::InvalidPath(field));
             }
@@ -44,7 +44,10 @@ pub fn check_self_hosted(products: &[SelfHostedProduct]) -> Result<(), ManifestE
         if version_numbers(&product.openapi_from).is_none() {
             return Err(ManifestError::InvalidVersion("self_hosted.openapi_from"));
         }
-        check_local_program(&product.local_program)?;
+        check_token_pages(&product.token_pages)?;
+        if let Some(program) = &product.local_program {
+            check_local_program(program)?;
+        }
     }
     Ok(())
 }
@@ -52,7 +55,7 @@ pub fn check_self_hosted(products: &[SelfHostedProduct]) -> Result<(), ManifestE
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::LocalProgram;
+    use crate::{LocalProgram, TokenPage};
 
     fn product(name: &str) -> SelfHostedProduct {
         SelfHostedProduct {
@@ -63,15 +66,20 @@ mod tests {
             version_field: String::from("version"),
             user_path: String::from("/rest/api/2/myself"),
             user_field: String::from("name"),
+            mcp_path: None,
             openapi_from: String::from("10.0"),
-            local_program: LocalProgram {
+            local_program: Some(LocalProgram {
                 package: String::from("mcp-atlassian"),
                 version: String::from("0.24.10"),
                 executable: String::from("mcp-atlassian"),
                 url_variable: String::from("JIRA_URL"),
                 token_variable: String::from("JIRA_PERSONAL_TOKEN"),
-            },
-            token_page: String::from("/secure/ViewProfile.jspa"),
+            }),
+            token_pages: vec![TokenPage {
+                title: String::from("Create a personal access token"),
+                path: String::from("/secure/ViewProfile.jspa"),
+                tip: None,
+            }],
         }
     }
 
@@ -95,6 +103,12 @@ mod tests {
         assert!(matches!(
             check_self_hosted(&[relative]),
             Err(ManifestError::InvalidPath("self_hosted.user_path"))
+        ));
+        let mut relative_mcp = product("jira");
+        relative_mcp.mcp_path = Some(String::from("api/v4/mcp"));
+        assert!(matches!(
+            check_self_hosted(&[relative_mcp]),
+            Err(ManifestError::InvalidPath("self_hosted.mcp_path"))
         ));
         let mut no_version = product("jira");
         no_version.openapi_from = String::from("ten");

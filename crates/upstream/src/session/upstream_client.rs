@@ -15,6 +15,7 @@ pub struct UpstreamClient {
     token: String,
     session: Option<String>,
     version: Option<String>,
+    server_version: Option<String>,
     timeout: Duration,
     next_id: u64,
 }
@@ -28,6 +29,7 @@ impl UpstreamClient {
             token: String::from(token),
             session: None,
             version: None,
+            server_version: None,
             timeout,
             next_id: 1,
         };
@@ -36,7 +38,16 @@ impl UpstreamClient {
             .get("protocolVersion")
             .and_then(Value::as_str)
             .map(String::from);
+        client.server_version = initialized
+            .pointer("/serverInfo/version")
+            .and_then(Value::as_str)
+            .map(String::from);
         Ok(client)
+    }
+
+    /// The version the server gave of itself in `initialize`, if any.
+    pub fn server_version(&self) -> Option<&str> {
+        self.server_version.as_deref()
     }
 
     fn send(&self, body: &Value) -> Result<Response, UpstreamError> {

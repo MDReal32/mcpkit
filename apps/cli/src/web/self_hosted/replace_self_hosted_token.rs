@@ -31,7 +31,7 @@ pub fn replace_self_hosted_token(
         .remove(name)
         .and_then(|mut site| site.remove(product_name))
         .ok_or_else(|| WebError::UnknownSite(format!("{name}/{product_name}")))?;
-    let version = probe_host(&app.http, product, &stored.host, token)?;
+    let probed = probe_host(&app.http, product, &stored.host, token)?;
     app.store.save_self_hosted_product(
         server,
         name,
@@ -39,7 +39,8 @@ pub fn replace_self_hosted_token(
         StoredHost {
             host: stored.host,
             token: String::from(token),
-            version,
+            version: probed.version,
+            mcp: probed.mcp,
         },
     )?;
     log_event(

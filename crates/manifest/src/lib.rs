@@ -7,7 +7,9 @@ mod toml;
 mod version;
 
 pub use check::is_valid_name;
-pub use definition::{Auth, Connect, LocalProgram, Permissions, SelfHostedProduct, ServerDefinition, Timeouts};
+pub use definition::{
+    Auth, Connect, LocalProgram, Permissions, SelfHostedProduct, ServerDefinition, Timeouts, TokenPage,
+};
 pub use manifest_error::ManifestError;
 pub use toml::{parse_definition, to_toml};
 pub use version::version_numbers;

@@ -1,7 +1,9 @@
 use super::consts::{HTML_TYPE, INDEX_HTML, JSON_TYPE};
 use super::web_response::WebResponse;
 use crate::web::connection::{CALLBACK_PATH, handle_callback, start_connection};
-use crate::web::self_hosted::{add_self_hosted, check_self_hosted, remove_self_hosted, replace_self_hosted_token};
+use crate::web::self_hosted::{
+    add_self_hosted, check_self_hosted, find_self_hosted, remove_self_hosted, replace_self_hosted_token,
+};
 use crate::web::servers::server_rows;
 use crate::web::{WebApp, WebError};
 
@@ -18,6 +20,10 @@ pub fn route_request(app: &WebApp, method: &str, target: &str, body: &str) -> We
         ("POST", ["api", "servers", server, "connect"]) => respond(
             start_connection(app, server)
                 .map(|url| WebResponse::ok(JSON_TYPE, serde_json::json!({ "url": url }).to_string())),
+        ),
+        ("POST", ["api", "servers", server, "self-hosted", "find"]) => respond(
+            find_self_hosted(app, server, body)
+                .and_then(|found| Ok(WebResponse::ok(JSON_TYPE, serde_json::to_string(&found)?))),
         ),
         ("POST", ["api", "servers", server, "self-hosted", "check"]) => respond(
             check_self_hosted(app, server, body)
@@ -45,7 +51,7 @@ fn respond(outcome: Result<WebResponse, WebError>) -> WebResponse {
         Err(error) => {
             let status = match error {
                 WebError::UnknownServer(_) | WebError::UnknownSite(_) => 404,
-                WebError::BadRequest(_) | WebError::TokenRefused(_) => 400,
+                WebError::BadRequest(_) | WebError::TokenRefused(_) | WebError::McpTurnedOff(_) => 400,
                 WebError::Auth(_) | WebError::Host { .. } => 502,
                 WebError::UnsupportedAuth(_) => 501,
                 _ => 500,
@@ -125,7 +131,10 @@ version_field = "version"
 user_path = "/rest/api/2/myself"
 user_field = "name"
 openapi_from = "10.0"
-token_page = "/secure/ViewProfile.jspa"
+
+[[self_hosted.token_pages]]
+title = "Create a personal access token"
+path = "/secure/ViewProfile.jspa"
 
 [self_hosted.local_program]
 package = "mcp-atlassian"
@@ -171,9 +180,24 @@ token_variable = "JIRA_PERSONAL_TOKEN"
     }
 
     #[test]
+    fn finds_a_host_before_its_token() {
+        let app = self_hosted_app("find");
+        let (host, handle) = fake_jira(1);
+        let find = |host: &str| {
+            let body = serde_json::json!({ "product": "jira", "host": host }).to_string();
+            route_request(&app, "POST", "/api/servers/rovo/self-hosted/find", &body)
+        };
+        let found = find(&host);
+        assert_eq!(found.status, 200, "{}", found.body);
+        assert_eq!(found.body, r#"{"version":"9.4.3"}"#);
+        handle.join().expect("fake host");
+        assert_eq!(find("http://127.0.0.1:1").status, 502);
+    }
+
+    #[test]
     fn adds_lists_replaces_and_removes_a_self_hosted_site() {
         let app = self_hosted_app("self-hosted");
-        let (host, handle) = fake_jira(10);
+        let (host, handle) = fake_jira(8);
         let form = |token: &str| {
             serde_json::json!({ "name": "cybernet", "products": { "jira": { "host": host, "token": token } } })
                 .to_string()
@@ -208,7 +232,7 @@ token_variable = "JIRA_PERSONAL_TOKEN"
         assert_eq!(site["hosts"][0]["version"], "9.4.3");
         assert_eq!(site["hosts"][0]["tools"], "mcp-atlassian (local)");
         assert_eq!(
-            rows[0]["selfHosted"]["products"][0]["tokenPage"],
+            rows[0]["selfHosted"]["products"][0]["tokenPages"][0]["path"],
             "/secure/ViewProfile.jspa"
         );
 

@@ -23,7 +23,7 @@ export const DATA_CENTER_PRODUCTS: SelfHostedProduct[] = [
       urlVariable: "JIRA_URL",
       tokenVariable: "JIRA_PERSONAL_TOKEN"
     },
-    tokenPage: "/secure/ViewProfile.jspa?selectedTab=com.atlassian.pats.pats-plugin:jira-user-personal-access-tokens"
+    tokenPages: [{ title: "Create a personal access token", path: "/secure/ViewProfile.jspa?selectedTab=com.atlassian.pats.pats-plugin:jira-user-personal-access-tokens" }]
   },
   {
     name: "confluence",
@@ -39,6 +39,6 @@ export const DATA_CENTER_PRODUCTS: SelfHostedProduct[] = [
       urlVariable: "CONFLUENCE_URL",
       tokenVariable: "CONFLUENCE_PERSONAL_TOKEN"
     },
-    tokenPage: "/plugins/personalaccesstokens/usertokens.action"
+    tokenPages: [{ title: "Create a personal access token", path: "/plugins/personalaccesstokens/usertokens.action" }]
   }
 ];

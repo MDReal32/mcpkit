@@ -1,9 +1,9 @@
 use serde::{Deserialize, Serialize};
 
-use crate::{LocalProgram, version_numbers};
+use crate::{LocalProgram, TokenPage, version_numbers};
 
-/// A product of the service that users also run on their own host (Atlassian Data Center), signed in with a personal
-/// access token. Paths are on the host.
+/// A product of the service that users also run on their own host (Atlassian Data Center, GitLab Self-Managed), signed
+/// in with a personal access token. Paths are on the host.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 #[cfg_attr(feature = "napi", napi_derive::napi(object))]
@@ -14,7 +14,7 @@ pub struct SelfHostedProduct {
     pub title: String,
     /// The title of a site of this product in `search` and `execute` (`Jira Data Center`).
     pub site_title: String,
-    /// The path that answers the version as JSON without a sign-in.
+    /// The path that answers the version as JSON. It is asked with the token, which hosts that need none ignore.
     pub version_path: String,
     /// The field of that answer that holds the version.
     pub version_field: String,
@@ -22,12 +22,16 @@ pub struct SelfHostedProduct {
     pub user_path: String,
     /// The field that answer has only when the token is accepted.
     pub user_field: String,
+    /// The path where the host serves MCP itself. A host whose MCP server answers the token gets its tools there.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub mcp_path: Option<String>,
     /// The first version whose tools come from its published OpenAPI file. Older hosts run the local program.
     pub openapi_from: String,
-    /// The local program that serves the tools of older hosts.
-    pub local_program: LocalProgram,
-    /// The path where the user creates a personal access token.
-    pub token_page: String,
+    /// The local program that serves the tools of older hosts. Without one, older hosts cannot be added.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub local_program: Option<LocalProgram>,
+    /// The pages where the user creates a personal access token, one for each kind of token the host takes.
+    pub token_pages: Vec<TokenPage>,
 }
 
 impl SelfHostedProduct {
@@ -51,15 +55,20 @@ mod tests {
             version_field: String::from("version"),
             user_path: String::from("/rest/api/2/myself"),
             user_field: String::from("name"),
+            mcp_path: None,
             openapi_from: String::from("10.0"),
-            local_program: LocalProgram {
+            local_program: Some(LocalProgram {
                 package: String::from("mcp-atlassian"),
                 version: String::from("0.24.10"),
                 executable: String::from("mcp-atlassian"),
                 url_variable: String::from("JIRA_URL"),
                 token_variable: String::from("JIRA_PERSONAL_TOKEN"),
-            },
-            token_page: String::from("/secure/ViewProfile.jspa"),
+            }),
+            token_pages: vec![TokenPage {
+                title: String::from("Create a personal access token"),
+                path: String::from("/secure/ViewProfile.jspa"),
+                tip: None,
+            }],
         }
     }
 

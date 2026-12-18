@@ -21,9 +21,9 @@ pub fn check_self_hosted(app: &WebApp, server: &str, body: &str) -> Result<Check
             product.title
         )));
     }
-    let version = probe_host(&app.http, product, &host, token)?;
+    let probed = probe_host(&app.http, product, &host, token)?;
     Ok(CheckResult {
-        tools: tools_of(products, &product.name, &version),
-        version,
+        tools: tools_of(products, &product.name, &probed.version, probed.mcp),
+        version: probed.version,
     })
 }

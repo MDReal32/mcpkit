@@ -7,7 +7,7 @@ use usemcpkit_manifest::ServerDefinition;
 
 use super::local::RunningProgram;
 use super::serve_error::ServeError;
-use super::sites::local_sites;
+use super::sites::served_sites;
 use crate::log::{LogLevel, log_event};
 use crate::web::WebApp;
 
@@ -58,7 +58,7 @@ impl Gateway {
             .iter()
             .map(|definition| (definition.name.clone(), definition.title.clone()))
             .collect();
-        match local_sites(self) {
+        match served_sites(self) {
             Ok(sites) => servers.extend(
                 sites
                     .into_iter()

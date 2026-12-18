@@ -171,6 +171,7 @@ mod tests {
             host: String::from("jira.cybernet.az"),
             token: String::from("secret"),
             version: String::from(version),
+            mcp: false,
         };
         let site = SelfHostedSite::from([(String::from("jira"), host("9.4.3"))]);
         store.save_self_hosted("rovo", "cybernet", site).expect("save");

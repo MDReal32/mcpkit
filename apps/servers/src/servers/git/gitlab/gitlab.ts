@@ -1,4 +1,5 @@
 import { defineServer } from "../../../define-server";
+import { SELF_MANAGED_PRODUCTS } from "./const";
 
 export const gitlab = defineServer({
   name: "gitlab",
@@ -15,5 +16,6 @@ export const gitlab = defineServer({
   permissions: {
     type: "url",
     url: "https://gitlab.com/-/user_settings/applications"
-  }
+  },
+  selfHosted: SELF_MANAGED_PRODUCTS
 });

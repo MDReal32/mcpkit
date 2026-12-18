@@ -32,6 +32,15 @@ pub enum WebError {
     Host { host: String, reason: String },
     /// A self-hosted host did not accept the personal access token.
     TokenRefused(String),
+    /// A self-hosted host's own MCP server is turned off, and the token cannot read its REST API either.
+    McpTurnedOff(String),
+    /// A self-hosted host runs a version that nothing serves the tools of.
+    UnsupportedVersion {
+        host: String,
+        product: String,
+        version: String,
+        needed: String,
+    },
     /// The rows could not be written as JSON.
     Json(serde_json::Error),
 }
@@ -61,6 +70,19 @@ impl Display for WebError {
             Self::UnknownSite(name) => write!(formatter, "nothing is added as {name}"),
             Self::Host { host, reason } => write!(formatter, "{host} could not be reached: {reason}"),
             Self::TokenRefused(host) => write!(formatter, "{host} did not accept the personal access token"),
+            Self::McpTurnedOff(host) => write!(
+                formatter,
+                "{host}'s MCP server is most likely disabled by its admin. Ask your admin to enable it, or use the OpenAPI alternative: create a classic token."
+            ),
+            Self::UnsupportedVersion {
+                host,
+                product,
+                version,
+                needed,
+            } => write!(
+                formatter,
+                "{host} runs {product} {version}. Ask your admin to upgrade {product} to at least {needed}."
+            ),
             Self::Json(error) => write!(formatter, "{error}"),
         }
     }
@@ -82,7 +104,9 @@ impl Error for WebError {
             | Self::BadRequest(_)
             | Self::UnknownSite(_)
             | Self::Host { .. }
-            | Self::TokenRefused(_) => None,
+            | Self::TokenRefused(_)
+            | Self::McpTurnedOff(_)
+            | Self::UnsupportedVersion { .. } => None,
         }
     }
 }
