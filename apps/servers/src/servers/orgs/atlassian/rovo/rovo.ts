@@ -7,7 +7,7 @@ export const rovo = defineServer({
   section: "orgs/atlassian",
   connect: {
     type: "remote",
-    url: "https://mcp.atlassian.com/v1/mcp"
+    url: "https://mcp.atlassian.com/v2/mcp"
   },
   auth: {
     type: "dcr"
