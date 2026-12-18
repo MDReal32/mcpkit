@@ -7,7 +7,7 @@ use super::consts::OPENAPI_TOOLS;
 pub fn tools_of(products: &[SelfHostedProduct], product: &str, version: &str) -> String {
     match products.iter().find(|candidate| candidate.name == product) {
         Some(product) if product.uses_openapi(version) == Some(true) => String::from(OPENAPI_TOOLS),
-        Some(product) => format!("{} (local)", product.local_program),
+        Some(product) => format!("{} (local)", product.local_program.package),
         None => String::new(),
     }
 }
@@ -15,17 +15,25 @@ pub fn tools_of(products: &[SelfHostedProduct], product: &str, version: &str) ->
 #[cfg(test)]
 mod tests {
     use super::*;
+    use usemcpkit_manifest::LocalProgram;
 
     fn jira() -> SelfHostedProduct {
         SelfHostedProduct {
             name: String::from("jira"),
             title: String::from("Jira"),
+            site_title: String::from("Jira Data Center"),
             version_path: String::from("/rest/applinks/1.0/manifest"),
             version_field: String::from("version"),
             user_path: String::from("/rest/api/2/myself"),
             user_field: String::from("name"),
             openapi_from: String::from("10.0"),
-            local_program: String::from("mcp-atlassian"),
+            local_program: LocalProgram {
+                package: String::from("mcp-atlassian"),
+                version: String::from("0.24.10"),
+                executable: String::from("mcp-atlassian"),
+                url_variable: String::from("JIRA_URL"),
+                token_variable: String::from("JIRA_PERSONAL_TOKEN"),
+            },
             token_page: String::from("/secure/ViewProfile.jspa"),
         }
     }

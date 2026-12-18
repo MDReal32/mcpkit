@@ -119,13 +119,20 @@ type = "dcr"
 [[self_hosted]]
 name = "jira"
 title = "Jira"
+site_title = "Jira Data Center"
 version_path = "/rest/applinks/1.0/manifest"
 version_field = "version"
 user_path = "/rest/api/2/myself"
 user_field = "name"
 openapi_from = "10.0"
-local_program = "mcp-atlassian"
 token_page = "/secure/ViewProfile.jspa"
+
+[self_hosted.local_program]
+package = "mcp-atlassian"
+version = "0.24.10"
+executable = "mcp-atlassian"
+url_variable = "JIRA_URL"
+token_variable = "JIRA_PERSONAL_TOKEN"
 "#,
         )
         .expect("definition");

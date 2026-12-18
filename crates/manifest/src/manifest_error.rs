@@ -21,6 +21,10 @@ pub enum ManifestError {
     InvalidPath(&'static str),
     /// A field that must be a dotted version (`10.0`) is not one.
     InvalidVersion(&'static str),
+    /// A field that must be a package or a file name is a path or holds other characters.
+    InvalidFileName(&'static str),
+    /// A field that must be an environment variable name is not one.
+    InvalidVariable(&'static str),
     /// Two self-hosted products have the same name.
     DuplicateProduct(String),
     /// The definition could not be written as TOML.
@@ -50,6 +54,14 @@ impl Display for ManifestError {
                 formatter,
                 "server definition field `{field}` must be a dotted version such as `10.0`"
             ),
+            Self::InvalidFileName(field) => write!(
+                formatter,
+                "server definition field `{field}` must be letters, digits, dots, dashes and underscores, starting with a letter or a digit"
+            ),
+            Self::InvalidVariable(field) => write!(
+                formatter,
+                "server definition field `{field}` must be uppercase letters, digits and underscores, starting with a letter"
+            ),
             Self::DuplicateProduct(name) => write!(
                 formatter,
                 "server definition lists the self-hosted product `{name}` twice"
@@ -71,6 +83,8 @@ impl Error for ManifestError {
             | Self::InvalidUrl(_)
             | Self::InvalidPath(_)
             | Self::InvalidVersion(_)
+            | Self::InvalidFileName(_)
+            | Self::InvalidVariable(_)
             | Self::DuplicateProduct(_) => None,
         }
     }

@@ -1,22 +1,23 @@
 use std::collections::BTreeSet;
 
+use super::check_local_program::check_local_program;
 use super::is_valid_name::is_valid_name;
 use crate::{ManifestError, SelfHostedProduct, version_numbers};
 
-/// Checks the self-hosted products of a definition: valid unique names, no empty field, paths on the host and a
-/// version to compare hosts with.
+/// Checks the self-hosted products of a definition: valid unique names, no empty field, paths on the host, a version to
+/// compare hosts with and a valid local program.
 pub fn check_self_hosted(products: &[SelfHostedProduct]) -> Result<(), ManifestError> {
     let mut names = BTreeSet::new();
     for product in products {
         let required = [
             ("self_hosted.name", &product.name),
             ("self_hosted.title", &product.title),
+            ("self_hosted.site_title", &product.site_title),
             ("self_hosted.version_path", &product.version_path),
             ("self_hosted.version_field", &product.version_field),
             ("self_hosted.user_path", &product.user_path),
             ("self_hosted.user_field", &product.user_field),
             ("self_hosted.openapi_from", &product.openapi_from),
-            ("self_hosted.local_program", &product.local_program),
             ("self_hosted.token_page", &product.token_page),
         ];
         for (field, value) in required {
@@ -43,6 +44,7 @@ pub fn check_self_hosted(products: &[SelfHostedProduct]) -> Result<(), ManifestE
         if version_numbers(&product.openapi_from).is_none() {
             return Err(ManifestError::InvalidVersion("self_hosted.openapi_from"));
         }
+        check_local_program(&product.local_program)?;
     }
     Ok(())
 }
@@ -50,17 +52,25 @@ pub fn check_self_hosted(products: &[SelfHostedProduct]) -> Result<(), ManifestE
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::LocalProgram;
 
     fn product(name: &str) -> SelfHostedProduct {
         SelfHostedProduct {
             name: String::from(name),
             title: String::from("Jira"),
+            site_title: String::from("Jira Data Center"),
             version_path: String::from("/rest/applinks/1.0/manifest"),
             version_field: String::from("version"),
             user_path: String::from("/rest/api/2/myself"),
             user_field: String::from("name"),
             openapi_from: String::from("10.0"),
-            local_program: String::from("mcp-atlassian"),
+            local_program: LocalProgram {
+                package: String::from("mcp-atlassian"),
+                version: String::from("0.24.10"),
+                executable: String::from("mcp-atlassian"),
+                url_variable: String::from("JIRA_URL"),
+                token_variable: String::from("JIRA_PERSONAL_TOKEN"),
+            },
             token_page: String::from("/secure/ViewProfile.jspa"),
         }
     }
@@ -93,10 +103,10 @@ mod tests {
             Err(ManifestError::InvalidVersion("self_hosted.openapi_from"))
         ));
         let mut empty = product("jira");
-        empty.local_program = String::new();
+        empty.site_title = String::new();
         assert!(matches!(
             check_self_hosted(&[empty]),
-            Err(ManifestError::EmptyField("self_hosted.local_program"))
+            Err(ManifestError::EmptyField("self_hosted.site_title"))
         ));
     }
 }

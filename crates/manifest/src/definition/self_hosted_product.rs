@@ -1,6 +1,6 @@
 use serde::{Deserialize, Serialize};
 
-use crate::version_numbers;
+use crate::{LocalProgram, version_numbers};
 
 /// A product of the service that users also run on their own host (Atlassian Data Center), signed in with a personal
 /// access token. Paths are on the host.
@@ -8,10 +8,12 @@ use crate::version_numbers;
 #[serde(deny_unknown_fields)]
 #[cfg_attr(feature = "napi", napi_derive::napi(object))]
 pub struct SelfHostedProduct {
-    /// Stable id, the last part of the server name of a host (`cybernet/jira`).
+    /// Stable id, the first part of the server name of a site (`jira/cybernet`).
     pub name: String,
     /// Name shown to the user.
     pub title: String,
+    /// The title of a site of this product in `search` and `execute` (`Jira Data Center`).
+    pub site_title: String,
     /// The path that answers the version as JSON without a sign-in.
     pub version_path: String,
     /// The field of that answer that holds the version.
@@ -23,7 +25,7 @@ pub struct SelfHostedProduct {
     /// The first version whose tools come from its published OpenAPI file. Older hosts run the local program.
     pub openapi_from: String,
     /// The local program that serves the tools of older hosts.
-    pub local_program: String,
+    pub local_program: LocalProgram,
     /// The path where the user creates a personal access token.
     pub token_page: String,
 }
@@ -44,12 +46,19 @@ mod tests {
         SelfHostedProduct {
             name: String::from("jira"),
             title: String::from("Jira"),
+            site_title: String::from("Jira Data Center"),
             version_path: String::from("/rest/applinks/1.0/manifest"),
             version_field: String::from("version"),
             user_path: String::from("/rest/api/2/myself"),
             user_field: String::from("name"),
             openapi_from: String::from("10.0"),
-            local_program: String::from("mcp-atlassian"),
+            local_program: LocalProgram {
+                package: String::from("mcp-atlassian"),
+                version: String::from("0.24.10"),
+                executable: String::from("mcp-atlassian"),
+                url_variable: String::from("JIRA_URL"),
+                token_variable: String::from("JIRA_PERSONAL_TOKEN"),
+            },
             token_page: String::from("/secure/ViewProfile.jspa"),
         }
     }
