@@ -12,6 +12,7 @@ mod web_error;
 pub use build_web_app::build_web_app;
 pub use consts::{DEFAULT_WEB_PORT, WEB_HOST};
 pub use http::{serve_in_background, serve_web_app};
+pub use self_hosted::host_url;
 #[cfg(test)]
 pub use test_app::test_app;
 pub use web_app::WebApp;

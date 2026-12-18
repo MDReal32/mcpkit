@@ -5,7 +5,7 @@ use std::time::Duration;
 use reqwest::blocking::Client;
 use serde_json::{Value, json};
 use tiny_http::{Header, Response, Server};
-use usemcpkit_upstream::{UpstreamClient, UpstreamError};
+use usemcpkit_upstream::{McpSession, UpstreamClient, UpstreamError};
 
 type Seen = Arc<Mutex<Vec<(String, Option<String>, Option<String>)>>>;
 

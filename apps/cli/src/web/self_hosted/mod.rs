@@ -23,6 +23,7 @@ mod tools_of;
 
 pub use add_self_hosted::add_self_hosted;
 pub use check_self_hosted::check_self_hosted;
+pub use host_url::host_url;
 pub use remove_self_hosted::remove_self_hosted;
 pub use replace_self_hosted_token::replace_self_hosted_token;
 pub use self_hosted_row::SelfHostedRow;

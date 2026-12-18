@@ -1,11 +1,13 @@
 use serde_json::{Value, json};
 
 use super::consts::{DEFAULT_PROTOCOL_VERSION, INVALID_PARAMS, METHOD_NOT_FOUND, SERVER_NAME};
+use super::progress::Progress;
 use crate::serve::Gateway;
 use crate::serve::tools::{call_tool, tool_definitions};
 
-/// Answers one JSON-RPC message. Notifications get no answer.
-pub fn handle_message(gateway: &Gateway, message: &Value) -> Option<Value> {
+/// Answers one JSON-RPC message. Notifications get no answer. `send` writes a message to the client before the answer,
+/// such as the progress of a tool call.
+pub fn handle_message(gateway: &Gateway, message: &Value, send: &dyn Fn(&Value)) -> Option<Value> {
     let id = message.get("id")?.clone();
     let method = message.get("method").and_then(Value::as_str).unwrap_or_default();
     let params = message.get("params").cloned().unwrap_or(Value::Null);
@@ -25,6 +27,7 @@ pub fn handle_message(gateway: &Gateway, message: &Value) -> Option<Value> {
                 gateway,
                 name,
                 params.get("arguments").unwrap_or(&Value::Null),
+                &Progress::new(params.pointer("/_meta/progressToken"), send),
             )),
             None => Err(json!({ "code": INVALID_PARAMS, "message": "tools/call needs a tool name" })),
         },
@@ -43,11 +46,15 @@ mod tests {
 
     fn gateway(name: &str) -> Gateway {
         let (app, _) = test_app(name);
-        Gateway::new(app, String::from("127.0.0.1:1"))
+        Gateway::new(
+            app,
+            String::from("127.0.0.1:1"),
+            std::env::temp_dir().join("usemcpkit-runtime-unused"),
+        )
     }
 
     fn ask(gateway: &Gateway, message: Value) -> Value {
-        handle_message(gateway, &message).expect("an answer")
+        handle_message(gateway, &message, &|_| {}).expect("an answer")
     }
 
     #[test]
@@ -82,7 +89,8 @@ mod tests {
         assert!(
             handle_message(
                 &gateway,
-                &json!({ "jsonrpc": "2.0", "method": "notifications/initialized" })
+                &json!({ "jsonrpc": "2.0", "method": "notifications/initialized" }),
+                &|_| {}
             )
             .is_none()
         );

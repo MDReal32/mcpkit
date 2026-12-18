@@ -2,7 +2,9 @@ use serde_json::{Value, json};
 
 use super::server_argument::server_argument;
 use super::text_result::text_result;
-use crate::serve::upstream::with_upstream;
+use super::with_note::with_note;
+use crate::serve::protocol::Progress;
+use crate::serve::reach::with_server;
 use crate::serve::{Gateway, ServeError};
 
 /// Whether a tool matches a search: its name or description holds the query, ignoring case. No query matches all.
@@ -18,13 +20,13 @@ fn matches(tool: &Value, query: Option<&str>) -> bool {
 }
 
 /// The `search` tool: the tools of one server, optionally filtered by a query.
-pub fn search_tools(gateway: &Gateway, arguments: &Value) -> Result<Value, ServeError> {
-    let definition = server_argument(gateway, arguments)?;
+pub fn search_tools(gateway: &Gateway, arguments: &Value, progress: &Progress) -> Result<Value, ServeError> {
+    let server = server_argument(arguments)?;
     let query = arguments.get("query").and_then(Value::as_str);
-    let tools = with_upstream(gateway, definition, |client| client.list_tools())?;
-    let found: Vec<Value> = tools.into_iter().filter(|tool| matches(tool, query)).collect();
+    let reached = with_server(gateway, server, progress, |client| client.list_tools())?;
+    let found: Vec<Value> = reached.value.into_iter().filter(|tool| matches(tool, query)).collect();
     let text = serde_json::to_string_pretty(&json!(found)).map_err(|error| ServeError::Connect(error.to_string()))?;
-    Ok(text_result(&text, false))
+    Ok(with_note(text_result(&text, false), reached.note))
 }
 
 #[cfg(test)]

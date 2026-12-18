@@ -14,10 +14,13 @@ usemcpkit-auth.workspace = true
 usemcpkit-manifest.workspace = true
 usemcpkit-upstream.workspace = true
 clap.workspace = true
+flate2.workspace = true
 include_dir.workspace = true
 reqwest.workspace = true
 serde.workspace = true
 serde_json.workspace = true
+sha2.workspace = true
+tar.workspace = true
 tiny_http.workspace = true
 url.workspace = true
 

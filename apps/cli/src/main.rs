@@ -2,6 +2,7 @@ mod arguments;
 mod definitions;
 mod home;
 mod log;
+mod runtime;
 mod serve;
 mod web;
 
@@ -10,6 +11,7 @@ use std::error::Error;
 use clap::Parser;
 
 use crate::arguments::{Cli, Command};
+use crate::home::runtime_folder;
 use crate::serve::{Gateway, run_stdio};
 use crate::web::{WEB_HOST, build_web_app, serve_web_app};
 
@@ -23,7 +25,7 @@ fn main() -> Result<(), Box<dyn Error + Send + Sync>> {
         }
         Command::Serve { port } => {
             let address = format!("{WEB_HOST}:{port}");
-            run_stdio(&Gateway::new(build_web_app(&address)?, address))
+            run_stdio(&Gateway::new(build_web_app(&address)?, address, runtime_folder()?))
         }
     }
 }

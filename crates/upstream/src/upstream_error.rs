@@ -14,6 +14,12 @@ pub enum UpstreamError {
     Protocol(String),
     /// The server answered with a JSON-RPC error.
     Rpc { code: i64, message: String },
+    /// The local program could not be started.
+    Program(std::io::Error),
+    /// The local program stopped.
+    Closed,
+    /// The local program did not answer in time.
+    Timeout,
 }
 
 impl Display for UpstreamError {
@@ -24,6 +30,9 @@ impl Display for UpstreamError {
             Self::Status(status) => write!(formatter, "the server answered {status}"),
             Self::Protocol(message) => write!(formatter, "unexpected answer: {message}"),
             Self::Rpc { code, message } => write!(formatter, "the server returned error {code}: {message}"),
+            Self::Program(error) => write!(formatter, "the local program could not be started: {error}"),
+            Self::Closed => write!(formatter, "the local program stopped"),
+            Self::Timeout => write!(formatter, "the local program did not answer in time"),
         }
     }
 }
@@ -32,6 +41,7 @@ impl Error for UpstreamError {
     fn source(&self) -> Option<&(dyn Error + 'static)> {
         match self {
             Self::Http(error) => Some(error),
+            Self::Program(error) => Some(error),
             _ => None,
         }
     }

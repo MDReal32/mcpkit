@@ -3,9 +3,9 @@ use std::time::Duration;
 use reqwest::blocking::{Client, RequestBuilder, Response};
 use serde_json::{Value, json};
 
-use super::consts::{CLIENT_NAME, EVENT_STREAM, PROTOCOL_VERSION, SESSION_HEADER, VERSION_HEADER};
+use super::consts::{EVENT_STREAM, SESSION_HEADER, VERSION_HEADER};
 use super::message_for::message_for;
-use crate::UpstreamError;
+use crate::{McpSession, UpstreamError};
 
 /// One Streamable HTTP session with a remote MCP server.
 #[derive(Debug)]
@@ -31,69 +31,12 @@ impl UpstreamClient {
             timeout,
             next_id: 1,
         };
-        let initialized = client.request(
-            "initialize",
-            json!({
-                "protocolVersion": PROTOCOL_VERSION,
-                "capabilities": {},
-                "clientInfo": { "name": CLIENT_NAME, "version": env!("CARGO_PKG_VERSION") },
-            }),
-        )?;
+        let initialized = client.handshake()?;
         client.version = initialized
             .get("protocolVersion")
             .and_then(Value::as_str)
             .map(String::from);
-        client.notify("notifications/initialized")?;
         Ok(client)
-    }
-
-    /// Sends a request and returns its result.
-    pub fn request(&mut self, method: &str, params: Value) -> Result<Value, UpstreamError> {
-        let id = self.next_id;
-        self.next_id += 1;
-        let body = json!({ "jsonrpc": "2.0", "id": id, "method": method, "params": params });
-        let response = self.send(&body)?;
-        let event_stream = response
-            .headers()
-            .get(reqwest::header::CONTENT_TYPE)
-            .and_then(|value| value.to_str().ok())
-            .is_some_and(|value| value.starts_with(EVENT_STREAM));
-        if let Some(session) = response
-            .headers()
-            .get(SESSION_HEADER)
-            .and_then(|value| value.to_str().ok())
-        {
-            self.session = Some(String::from(session));
-        }
-        message_for(&response.text()?, event_stream, id)
-    }
-
-    /// Every tool the server lists, following the pages.
-    pub fn list_tools(&mut self) -> Result<Vec<Value>, UpstreamError> {
-        let mut tools = Vec::new();
-        let mut cursor: Option<String> = None;
-        loop {
-            let params = cursor
-                .as_ref()
-                .map_or_else(|| json!({}), |cursor| json!({ "cursor": cursor }));
-            let page = self.request("tools/list", params)?;
-            if let Some(Value::Array(found)) = page.get("tools") {
-                tools.extend(found.iter().cloned());
-            }
-            cursor = page.get("nextCursor").and_then(Value::as_str).map(String::from);
-            if cursor.is_none() {
-                return Ok(tools);
-            }
-        }
-    }
-
-    /// Calls one tool and returns its result as the server sent it.
-    pub fn call_tool(&mut self, name: &str, arguments: Value) -> Result<Value, UpstreamError> {
-        self.request("tools/call", json!({ "name": name, "arguments": arguments }))
-    }
-
-    fn notify(&mut self, method: &str) -> Result<(), UpstreamError> {
-        self.send(&json!({ "jsonrpc": "2.0", "method": method })).map(|_| ())
     }
 
     fn send(&self, body: &Value) -> Result<Response, UpstreamError> {
@@ -120,5 +63,31 @@ impl UpstreamClient {
             request = request.header(VERSION_HEADER, version);
         }
         request
+    }
+}
+
+impl McpSession for UpstreamClient {
+    fn request(&mut self, method: &str, params: Value) -> Result<Value, UpstreamError> {
+        let id = self.next_id;
+        self.next_id += 1;
+        let body = json!({ "jsonrpc": "2.0", "id": id, "method": method, "params": params });
+        let response = self.send(&body)?;
+        let event_stream = response
+            .headers()
+            .get(reqwest::header::CONTENT_TYPE)
+            .and_then(|value| value.to_str().ok())
+            .is_some_and(|value| value.starts_with(EVENT_STREAM));
+        if let Some(session) = response
+            .headers()
+            .get(SESSION_HEADER)
+            .and_then(|value| value.to_str().ok())
+        {
+            self.session = Some(String::from(session));
+        }
+        message_for(&response.text()?, event_stream, id)
+    }
+
+    fn notify(&mut self, method: &str) -> Result<(), UpstreamError> {
+        self.send(&json!({ "jsonrpc": "2.0", "method": method })).map(|_| ())
     }
 }

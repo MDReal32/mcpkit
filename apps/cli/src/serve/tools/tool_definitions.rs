@@ -6,10 +6,9 @@ use crate::serve::Gateway;
 /// The `tools/list` result: the two tools, with the server names the model may use.
 pub fn tool_definitions(gateway: &Gateway) -> Value {
     let servers = gateway
-        .web
-        .definitions
-        .iter()
-        .map(|definition| format!("{} ({})", definition.name, definition.title))
+        .servers()
+        .into_iter()
+        .map(|(name, title)| format!("{name} ({title})"))
         .collect::<Vec<_>>()
         .join(", ");
     let server = json!({ "type": "string", "description": format!("The server. One of: {servers}.") });

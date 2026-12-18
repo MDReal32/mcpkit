@@ -14,6 +14,7 @@ usemcpkit-manifest = { path = "crates/manifest" }
 usemcpkit-upstream = { path = "crates/upstream" }
 base64 = "0.23"
 clap = { version = "4.6", features = ["derive", "env"] }
+flate2 = "1.1"
 getrandom = "0.4"
 include_dir = "0.7"
 napi = { version = "3", default-features = false, features = ["napi4"] }
@@ -23,6 +24,7 @@ reqwest = { version = "0.13", features = ["blocking", "json", "form", "query"] }
 serde = { version = "1.0", features = ["derive"] }
 serde_json = { version = "1.0", features = ["preserve_order"] }
 sha2 = "0.11"
+tar = "0.4"
 tiny_http = "0.12"
 toml = "1.2"
 url = "2.5"

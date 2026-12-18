@@ -2,6 +2,7 @@ use serde_json::Value;
 
 use super::events::events;
 use crate::UpstreamError;
+use crate::protocol::answer_of;
 
 /// Finds the JSON-RPC message that answers a request in a response body (plain JSON or server-sent events) and
 /// returns its result.
@@ -20,23 +21,9 @@ pub fn message_for(body: &str, event_stream: bool, id: u64) -> Result<Value, Ups
             single => vec![single],
         };
         for message in messages {
-            if message.get("id").and_then(Value::as_u64) != Some(id) {
-                continue;
+            if let Some(answer) = answer_of(&message, id) {
+                return answer;
             }
-            if let Some(error) = message.get("error") {
-                return Err(UpstreamError::Rpc {
-                    code: error.get("code").and_then(Value::as_i64).unwrap_or_default(),
-                    message: error
-                        .get("message")
-                        .and_then(Value::as_str)
-                        .unwrap_or("no message")
-                        .to_owned(),
-                });
-            }
-            return message
-                .get("result")
-                .cloned()
-                .ok_or_else(|| UpstreamError::Protocol(String::from("the answer has no result")));
         }
     }
     Err(UpstreamError::Protocol(format!("no answer to request {id}")))
