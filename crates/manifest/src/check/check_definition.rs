@@ -25,6 +25,11 @@ pub fn check_definition(definition: &ServerDefinition) -> Result<(), ManifestErr
         return Err(ManifestError::InvalidSection(definition.section.clone()));
     }
     check_url("connect.url", url)?;
+    if let Auth::OauthApp { client_id } = &definition.auth
+        && client_id.trim().is_empty()
+    {
+        return Err(ManifestError::EmptyField("auth.client_id"));
+    }
     if let Auth::DeviceFlow {
         client_id,
         device_authorization_endpoint,

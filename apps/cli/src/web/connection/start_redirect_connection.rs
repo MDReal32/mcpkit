@@ -1,37 +1,23 @@
-use usemcpkit_auth::{AuthError, StoredClient, build_authorization_request, discover, register_client};
+use usemcpkit_auth::{build_authorization_request, discover};
 
+use super::dcr_client_id::dcr_client_id;
 use super::pending_connection::PendingConnection;
 use crate::log::{LogLevel, log_event};
 use crate::web::{WebApp, WebError};
 
-/// Starts a sign-in that returns the user to this app with a code, and returns the url the user must open.
-pub fn start_redirect_connection(app: &WebApp, name: &str, url: &str) -> Result<String, WebError> {
+/// Starts a sign-in that returns the user to this app with a code, and returns the url the user must open. The client
+/// is the definition's application when it has one, otherwise one registered with dynamic client registration.
+pub fn start_redirect_connection(
+    app: &WebApp,
+    name: &str,
+    url: &str,
+    app_client: Option<&str>,
+) -> Result<String, WebError> {
     let discovery = discover(&app.http, url)?;
-    let registration_endpoint = discovery
-        .server
-        .registration_endpoint
-        .as_deref()
-        .ok_or(AuthError::Unsupported("dynamic client registration"))?;
     let redirect_uri = app.redirect_uri();
-    let client_id = match app.store.client(&discovery.server.issuer)? {
-        Some(client) if client.redirect_uri == redirect_uri && client.details == app.client_details => client.client_id,
-        _ => {
-            let registered = register_client(
-                &app.http,
-                registration_endpoint,
-                &redirect_uri,
-                app.client_details.as_ref(),
-            )?;
-            app.store.save_client(
-                &discovery.server.issuer,
-                StoredClient {
-                    client_id: registered.client_id.clone(),
-                    redirect_uri: redirect_uri.clone(),
-                    details: app.client_details.clone(),
-                },
-            )?;
-            registered.client_id
-        }
+    let client_id = match app_client {
+        Some(client_id) => String::from(client_id),
+        None => dcr_client_id(app, &discovery.server, &redirect_uri)?,
     };
     let request = build_authorization_request(
         &discovery.server,

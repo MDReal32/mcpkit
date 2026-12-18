@@ -7,6 +7,12 @@ use serde::{Deserialize, Serialize};
 pub enum Auth {
     /// OAuth with dynamic client registration (RFC 7591).
     Dcr,
+    /// OAuth with PKCE and an application registered by hand, so the consent screen shows its own name.
+    OauthApp {
+        /// The client id of the registered application. It has no secret.
+        #[cfg_attr(feature = "napi", napi(js_name = "clientId"))]
+        client_id: String,
+    },
     /// OAuth device authorization grant (RFC 8628) with a client registered by hand.
     DeviceFlow {
         /// The client id of the registered application.
@@ -29,6 +35,7 @@ impl Auth {
     pub fn label(&self) -> &'static str {
         match self {
             Self::Dcr => "OAuth (DCR)",
+            Self::OauthApp { .. } => "OAuth (app)",
             Self::DeviceFlow { .. } => "OAuth (device flow)",
         }
     }

@@ -13,7 +13,8 @@ pub fn renewed_token(
     definition: &ServerDefinition,
     old: &StoredToken,
 ) -> Result<StoredToken, ServeError> {
-    if old.refresh_token.is_some() && definition.auth == Auth::Dcr {
+    let redirect_sign_in = matches!(definition.auth, Auth::Dcr | Auth::OauthApp { .. });
+    if old.refresh_token.is_some() && redirect_sign_in {
         match refresh_stored(gateway, definition, old) {
             Ok(token) => return Ok(token),
             Err(error) => log_event(

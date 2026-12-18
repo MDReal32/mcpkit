@@ -65,6 +65,22 @@ scopes = ["read:user"]"#;
     }
 
     #[test]
+    fn reads_an_oauth_app_and_rejects_an_empty_client_id() {
+        let source = VALID.replace("type = \"dcr\"", "type = \"oauth_app\"\nclient_id = \"abc\"");
+        assert_eq!(
+            parse_definition(&source).expect("valid").auth,
+            Auth::OauthApp {
+                client_id: String::from("abc")
+            }
+        );
+        let empty = source.replace("\"abc\"", "\" \"");
+        assert!(matches!(
+            parse_definition(&empty),
+            Err(ManifestError::EmptyField("auth.client_id"))
+        ));
+    }
+
+    #[test]
     fn rejects_a_device_flow_without_a_client_id() {
         let missing = VALID.replace("type = \"dcr\"", "type = \"device_flow\"");
         assert!(matches!(parse_definition(&missing), Err(ManifestError::Invalid(_))));

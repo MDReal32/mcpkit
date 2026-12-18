@@ -5,6 +5,7 @@ mod client_details;
 mod complete_connection;
 mod consts;
 mod copy_to_clipboard;
+mod dcr_client_id;
 mod finish_connection;
 mod finished_connection;
 mod handle_callback;
