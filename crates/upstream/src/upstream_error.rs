@@ -1,38 +1,54 @@
-use std::fmt;
+use std::error::Error;
+use std::fmt::{Display, Formatter, Result};
 
-/// Why talking to an upstream failed; the message is shown to the model as it is.
-#[derive(Clone, Debug, PartialEq, Eq)]
+/// Why a request to an MCP server failed.
+#[derive(Debug)]
 pub enum UpstreamError {
-    Failed(String),
-    /// The HTTP upstream refused the credentials (401), so the next auth option may be tried.
-    Unauthorized(String),
-    /// The HTTP upstream answered 404 to a request of a session it ended, so a new session has to be started.
-    SessionExpired(String),
+    /// The request could not be sent or its answer could not be read.
+    Http(reqwest::Error),
+    /// The server refused the token.
+    Unauthorized,
+    /// The server answered with a status that is not a success.
+    Status(u16),
+    /// The answer is not what the protocol describes.
+    Protocol(String),
+    /// The server answered with a JSON-RPC error.
+    Rpc { code: i64, message: String },
+    /// The local program could not be started.
+    Program(std::io::Error),
+    /// The local program stopped.
+    Closed,
+    /// The local program did not answer in time.
+    Timeout,
 }
 
-impl UpstreamError {
-    pub fn new(message: impl Into<String>) -> Self {
-        UpstreamError::Failed(message.into())
-    }
-
-    pub fn message(&self) -> &str {
+impl Display for UpstreamError {
+    fn fmt(&self, formatter: &mut Formatter<'_>) -> Result {
         match self {
-            UpstreamError::Failed(message)
-            | UpstreamError::Unauthorized(message)
-            | UpstreamError::SessionExpired(message) => message,
+            Self::Http(error) => write!(formatter, "request failed: {error}"),
+            Self::Unauthorized => write!(formatter, "the server refused the token"),
+            Self::Status(status) => write!(formatter, "the server answered {status}"),
+            Self::Protocol(message) => write!(formatter, "unexpected answer: {message}"),
+            Self::Rpc { code, message } => write!(formatter, "the server returned error {code}: {message}"),
+            Self::Program(error) => write!(formatter, "the local program could not be started: {error}"),
+            Self::Closed => write!(formatter, "the local program stopped"),
+            Self::Timeout => write!(formatter, "the local program did not answer in time"),
         }
     }
+}
 
-    /// Whether the upstream turned the request away before running it, so a new connection may send it again.
-    pub fn is_refused_before_running(&self) -> bool {
-        matches!(self, UpstreamError::Unauthorized(_) | UpstreamError::SessionExpired(_))
+impl Error for UpstreamError {
+    fn source(&self) -> Option<&(dyn Error + 'static)> {
+        match self {
+            Self::Http(error) => Some(error),
+            Self::Program(error) => Some(error),
+            _ => None,
+        }
     }
 }
 
-impl fmt::Display for UpstreamError {
-    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
-        formatter.write_str(self.message())
+impl From<reqwest::Error> for UpstreamError {
+    fn from(error: reqwest::Error) -> Self {
+        Self::Http(error)
     }
 }
-
-impl std::error::Error for UpstreamError {}

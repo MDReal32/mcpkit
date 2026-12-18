@@ -1,0 +1,10 @@
+@import "tailwindcss";
+@import "./theme/light.css";
+@import "./theme/dark.css";
+@import "./theme/tokens.css";
+
+@layer base {
+  body {
+    @apply bg-page text-content font-sans;
+  }
+}

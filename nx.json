@@ -1,41 +1,30 @@
 {
   "$schema": "./node_modules/nx/schemas/nx-schema.json",
+  "neverConnectToCloud": true,
   "namedInputs": {
-    "default": ["{projectRoot}/**/*", "sharedGlobals"],
-    "sharedGlobals": ["{workspaceRoot}/tsconfig.base.json"],
-    "production": ["default", "!{projectRoot}/test/**/*"],
-    "cargo": ["{workspaceRoot}/Cargo.toml", "{workspaceRoot}/Cargo.lock", { "runtime": "rustc --version" }]
+    "default": ["{projectRoot}/**/*", "!{projectRoot}/build/**/*", "!{projectRoot}/node_modules/**/*"]
   },
   "targetDefaults": {
     "build": {
-      "dependsOn": ["^build", "lint", "typecheck", "test"],
-      "inputs": ["production", "^production"],
-      "outputs": ["{projectRoot}/build"],
-      "cache": true
-    },
-    "package": {
-      "dependsOn": ["^build", "lint", "typecheck", "test"],
-      "inputs": ["production", "^production"],
+      "dependsOn": ["^build", "typecheck", "test"],
+      "inputs": ["default", "^default"],
       "outputs": ["{projectRoot}/build"],
       "cache": true
     },
     "typecheck": {
-      "inputs": ["default", "^production"],
+      "dependsOn": ["^build"],
+      "inputs": ["default", "^default"],
       "cache": true
     },
     "test": {
-      "inputs": ["default", "^production"],
+      "dependsOn": ["^build"],
+      "inputs": ["default", "^default"],
       "cache": true
     },
     "lint": {
-      "inputs": ["default", "{workspaceRoot}/biome.json"],
+      "dependsOn": ["^build"],
+      "inputs": ["default", "^default"],
       "cache": true
-    },
-    "start": {
-      "dependsOn": ["build"],
-      "continuous": true
     }
-  },
-  "parallel": 5,
-  "analytics": false
+  }
 }

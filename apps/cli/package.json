@@ -1,0 +1,11 @@
+{
+  "name": "@usemcpkit/cli",
+  "private": true,
+  "type": "module",
+  "version": "0.22.1",
+  "scripts": {
+    "build": "cargo build --release -p usemcpkit-cli && node scripts/copy-binary.ts",
+    "test": "cargo test --workspace",
+    "lint": "cargo clippy --workspace --all-targets && cargo fmt --all --check"
+  }
+}

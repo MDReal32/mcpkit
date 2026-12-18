@@ -1,34 +1,20 @@
-//! The Rust port of `@usemcpkit/core` `auth/`: every file it reads and writes stays readable by the TypeScript CLI.
+//! OAuth for MCP servers: discovery, dynamic client registration, PKCE and device sign-in and the saved credentials.
 
-pub mod config;
-pub mod credentials;
-pub mod domain;
-pub mod oauth;
-pub mod project;
-pub mod resolve;
-pub mod secret_file;
-pub mod timestamp;
-pub mod token_store;
-pub mod ui;
-
-mod auth_context;
 mod auth_error;
-mod auth_resolution;
-mod auth_state;
-mod consts;
-mod files;
-mod json;
-mod resolved_auth;
-mod secret_owner;
-mod secret_store;
-mod server_key;
+mod authorization;
+mod checked;
+mod credentials;
+mod device;
+mod registration;
+mod server_discovery;
+mod token;
+mod unix_now;
 
-pub use auth_context::AuthContext;
 pub use auth_error::AuthError;
-pub use auth_resolution::AuthResolution;
-pub use auth_state::AuthState;
-pub use consts::DEFAULT_HOST_KEY;
-pub use resolved_auth::ResolvedAuth;
-pub use secret_owner::SecretOwner;
-pub use secret_store::SecretStore;
-pub use server_key::ServerKey;
+pub use authorization::{AuthorizationRequest, Pkce, build_authorization_request, random_token};
+pub use credentials::{CredentialStore, SelfHostedSite, StoredClient, StoredHost};
+pub use device::{DeviceAuthorization, DeviceCode, DeviceTokenRequest, poll_device_token, request_device_code};
+pub use registration::{ClientDetails, RegisteredClient, register_client};
+pub use server_discovery::{AuthorizationServer, Discovery, discover, well_known_url};
+pub use token::{CodeExchange, ConnectionState, StoredToken, TokenRefresh, exchange_code, refresh_token};
+pub use unix_now::unix_now;

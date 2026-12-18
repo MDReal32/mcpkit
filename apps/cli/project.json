@@ -1,0 +1,40 @@
+{
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "implicitDependencies": ["@usemcpkit/client", "@usemcpkit/servers"],
+  "targets": {
+    "build": {
+      "inputs": [
+        "default",
+        "{workspaceRoot}/Cargo.toml",
+        "{workspaceRoot}/Cargo.lock",
+        "{workspaceRoot}/crates/**/*",
+        { "dependentTasksOutputFiles": "**/*" }
+      ]
+    },
+    "test": {
+      "inputs": [
+        "default",
+        "{workspaceRoot}/Cargo.toml",
+        "{workspaceRoot}/Cargo.lock",
+        "{workspaceRoot}/crates/**/*",
+        "{workspaceRoot}/apps/bindings/Cargo.toml",
+        "{workspaceRoot}/apps/bindings/build.rs",
+        "{workspaceRoot}/apps/bindings/src/**/*",
+        { "dependentTasksOutputFiles": "**/*" }
+      ]
+    },
+    "lint": {
+      "inputs": [
+        "default",
+        "{workspaceRoot}/Cargo.toml",
+        "{workspaceRoot}/Cargo.lock",
+        "{workspaceRoot}/rustfmt.toml",
+        "{workspaceRoot}/crates/**/*",
+        "{workspaceRoot}/apps/bindings/Cargo.toml",
+        "{workspaceRoot}/apps/bindings/build.rs",
+        "{workspaceRoot}/apps/bindings/src/**/*",
+        { "dependentTasksOutputFiles": "**/*" }
+      ]
+    }
+  }
+}

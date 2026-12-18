@@ -1,0 +1,18 @@
+{
+  "name": "@usemcpkit/servers",
+  "private": true,
+  "type": "module",
+  "version": "0.22.1",
+  "scripts": {
+    "build": "vite build --configLoader bundle",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "@usemcpkit/bindings": "workspace:*",
+    "typescript": "^6",
+    "vite": "^8.4.2",
+    "vitest": "^5.1.2"
+  }
+}
