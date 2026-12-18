@@ -9,20 +9,21 @@ use super::create_host_object::create_host_object;
 use super::wrap_code::wrap_code;
 
 /// Runs the code in a fresh QuickJS runtime of its own: the JSON of what it returned, `None` when that has no JSON, or
-/// the error it threw. JavaScript still running at the deadline is interrupted; a tool call in progress then ends
-/// first.
+/// the error it threw. JavaScript that runs longer than the timeout, leaving out the time spent in calls to the host, is
+/// interrupted.
 pub fn run_in_sandbox(host: &Rc<CodeHost>, code: &str) -> Result<Option<String>, String> {
     let runtime = Runtime::new().map_err(|error| format!("cannot start the JavaScript runtime: {error}"))?;
     runtime.set_memory_limit(MEMORY_LIMIT);
     runtime.set_max_stack_size(MAX_STACK_SIZE);
-    let deadline = Instant::now() + RUN_TIMEOUT;
-    runtime.set_interrupt_handler(Some(Box::new(move || Instant::now() >= deadline)));
+    let started = Instant::now();
+    let host_time = host.host_time();
+    let over_time = move || started.elapsed().saturating_sub(host_time.get()) >= RUN_TIMEOUT;
+    let interrupt = over_time.clone();
+    runtime.set_interrupt_handler(Some(Box::new(interrupt)));
     let context = Context::full(&runtime).map_err(|error| format!("cannot start the JavaScript runtime: {error}"))?;
     let result = context.with(|ctx| evaluate(&ctx, host, &wrap_code(code)));
     match result {
-        Err(_) if Instant::now() >= deadline => {
-            Err(format!("the code ran longer than {} seconds", RUN_TIMEOUT.as_secs()))
-        }
+        Err(_) if over_time() => Err(format!("the code ran longer than {} seconds", RUN_TIMEOUT.as_secs())),
         other => other,
     }
 }

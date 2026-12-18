@@ -1,5 +1,6 @@
 use super::consts::{HTML_TYPE, INDEX_HTML, JSON_TYPE};
 use super::web_response::WebResponse;
+use crate::web::add_form::{close_form_session, form_session_state_of, open_form_session, ping_form_session};
 use crate::web::connection::{CALLBACK_PATH, handle_callback, start_connection};
 use crate::web::self_hosted::{
     add_self_hosted, check_self_hosted, find_self_hosted, remove_self_hosted, replace_self_hosted_token,
@@ -21,6 +22,15 @@ pub fn route_request(app: &WebApp, method: &str, target: &str, body: &str) -> We
             start_connection(app, server)
                 .map(|url| WebResponse::ok(JSON_TYPE, serde_json::json!({ "url": url }).to_string())),
         ),
+        ("POST", ["api", "form-sessions"]) => respond(
+            open_form_session(app).map(|id| WebResponse::ok(JSON_TYPE, serde_json::json!({ "id": id }).to_string())),
+        ),
+        ("GET", ["api", "form-sessions", id]) => respond(
+            form_session_state_of(app, id)
+                .and_then(|state| Ok(WebResponse::ok(JSON_TYPE, serde_json::to_string(&state)?))),
+        ),
+        ("POST", ["api", "form-sessions", id, "ping"]) => respond(ping_form_session(app, id).map(done)),
+        ("POST", ["api", "form-sessions", id, "close"]) => respond(close_form_session(app, id).map(done)),
         ("POST", ["api", "servers", server, "self-hosted", "find"]) => respond(
             find_self_hosted(app, server, body)
                 .and_then(|found| Ok(WebResponse::ok(JSON_TYPE, serde_json::to_string(&found)?))),
@@ -50,7 +60,7 @@ fn respond(outcome: Result<WebResponse, WebError>) -> WebResponse {
         Ok(response) => response,
         Err(error) => {
             let status = match error {
-                WebError::UnknownServer(_) | WebError::UnknownSite(_) => 404,
+                WebError::UnknownServer(_) | WebError::UnknownSite(_) | WebError::UnknownFormSession => 404,
                 WebError::BadRequest(_) | WebError::TokenRefused(_) | WebError::McpTurnedOff(_) => 400,
                 WebError::Auth(_) | WebError::Host { .. } => 502,
                 WebError::UnsupportedAuth(_) => 501,
@@ -177,6 +187,40 @@ token_variable = "JIRA_PERSONAL_TOKEN"
             }
         });
         (host, handle)
+    }
+
+    #[test]
+    fn a_form_session_ends_with_the_saved_site_or_a_close() {
+        let app = self_hosted_app("form-session");
+        let (host, handle) = fake_jira(2);
+        let open = |app: &WebApp| {
+            let opened = route_request(app, "POST", "/api/form-sessions", "");
+            let answer: serde_json::Value = serde_json::from_str(&opened.body).expect("json");
+            String::from(answer["id"].as_str().expect("id"))
+        };
+        let state = |id: &str| route_request(&app, "GET", &format!("/api/form-sessions/{id}"), "");
+
+        let saved = open(&app);
+        assert_eq!(
+            route_request(&app, "POST", &format!("/api/form-sessions/{saved}/ping"), "").status,
+            200
+        );
+        assert_eq!(state(&saved).body, r#"{"state":"open"}"#);
+        let form = serde_json::json!({
+            "name": "cybernet",
+            "products": { "jira": { "host": host, "token": "good" } },
+            "session": saved,
+        });
+        let added = route_request(&app, "POST", "/api/servers/rovo/self-hosted", &form.to_string());
+        assert_eq!(added.status, 200, "{}", added.body);
+        handle.join().expect("fake host");
+        route_request(&app, "POST", &format!("/api/form-sessions/{saved}/close"), "");
+        assert_eq!(state(&saved).body, r#"{"state":"saved","site":"cybernet"}"#);
+        assert_eq!(state(&saved).status, 404);
+
+        let closed = open(&app);
+        route_request(&app, "POST", &format!("/api/form-sessions/{closed}/close"), "");
+        assert_eq!(state(&closed).body, r#"{"state":"closed"}"#);
     }
 
     #[test]

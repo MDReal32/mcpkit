@@ -12,6 +12,7 @@
     servers: async () => unwrap(host.servers()),
     tools: async (server) => unwrap(host.tools(server == null ? null : String(server))),
     call: async (id, args) => unwrap(host.call(String(id), JSON.stringify(args ?? {}))),
+    addSite: async (server, site) => unwrap(host.addSite(String(server), JSON.stringify(site ?? {}))),
   });
   globalThis.console = Object.freeze({ log, info: log, warn: log, error: log, debug: log });
 };

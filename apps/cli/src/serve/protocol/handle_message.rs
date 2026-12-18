@@ -156,6 +156,17 @@ mod tests {
     }
 
     #[test]
+    fn add_site_runs_only_in_execute_and_only_for_self_hosted_servers() {
+        let gateway = gateway("add-site");
+        let code = "async () => codemode.addSite(\"cloudflare\", { host: \"cf.company.com\" })";
+        let in_search = run(&gateway, "search", code);
+        assert!(text(&in_search).contains("only available in the execute tool"));
+        let in_execute = run(&gateway, "execute", code);
+        assert_eq!(in_execute["isError"], true);
+        assert!(text(&in_execute).contains("cloudflare has no self-hosted sites"));
+    }
+
+    #[test]
     fn an_unknown_server_is_an_error_that_names_the_known_ones() {
         let gateway = gateway("unknown");
         let result = run(&gateway, "execute", "async () => codemode.tools(\"nothing\")");

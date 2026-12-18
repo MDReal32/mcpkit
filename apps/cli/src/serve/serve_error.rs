@@ -20,6 +20,8 @@ pub enum ServeError {
     },
     /// The sign-in could not be started or did not finish.
     Connect(String),
+    /// A self-hosted site could not be added from the code.
+    AddSite(String),
 }
 
 impl Display for ServeError {
@@ -31,7 +33,7 @@ impl Display for ServeError {
             Self::UnknownServer { name, known } => {
                 write!(formatter, "no server named \"{name}\"; known servers: {known}")
             }
-            Self::Connect(message) => write!(formatter, "{message}"),
+            Self::Connect(message) | Self::AddSite(message) => write!(formatter, "{message}"),
         }
     }
 }

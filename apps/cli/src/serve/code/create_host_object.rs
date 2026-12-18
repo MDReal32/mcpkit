@@ -27,6 +27,13 @@ pub fn create_host_object<'js>(ctx: &Ctx<'js>, host: &Rc<CodeHost>) -> rquickjs:
             create_envelope(call_host.call(&id, &args))
         })?,
     )?;
+    let add_site_host = Rc::clone(host);
+    object.set(
+        "addSite",
+        Function::new(ctx.clone(), move |server: String, site: String| {
+            create_envelope(add_site_host.add_site(&server, &site))
+        })?,
+    )?;
     let log_host = Rc::clone(host);
     object.set(
         "log",

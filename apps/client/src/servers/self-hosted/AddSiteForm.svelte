@@ -1,20 +1,24 @@
 <script lang="ts">
+  import { onMount } from "svelte";
   import { checkHost } from "./api/check-host";
   import { findHost } from "./api/find-host";
+  import { closeFormSession, pingFormSession } from "./api/form-session";
   import type { CheckOutcome } from "./check-outcome";
-  import { FIND_DELAY_MS } from "./const";
+  import { FIND_DELAY_MS, PING_INTERVAL_MS } from "./const";
   import type { HostForm } from "./host-form";
   import type { HostLookup } from "./host-lookup";
+  import type { SitePrefill } from "./site-prefill";
   import type { SelfHostedProduct } from "./self-hosted-product";
   import TokenLinks from "./TokenLinks.svelte";
 
   interface Props {
     server: string;
     products: SelfHostedProduct[];
+    prefill: SitePrefill | null;
     onadd: (name: string, products: Record<string, HostForm>) => Promise<boolean>;
   }
 
-  const { server, products, onadd }: Props = $props();
+  const { server, products, prefill, onadd }: Props = $props();
 
   let name = $state("");
   let forms = $state<Record<string, HostForm>>({});
@@ -56,6 +60,35 @@
       findTimers[product] = setTimeout(() => find(product, host), FIND_DELAY_MS);
     }
   };
+
+  const keepSessionAlive = (session: string) => {
+    const ping = async () => {
+      if (!(await pingFormSession(session))) {
+        clearInterval(timer);
+      }
+    };
+    const close = () => closeFormSession(session);
+    const timer = setInterval(ping, PING_INTERVAL_MS);
+    ping();
+    window.addEventListener("pagehide", close);
+    return () => {
+      clearInterval(timer);
+      window.removeEventListener("pagehide", close);
+      close();
+    };
+  };
+
+  onMount(() => {
+    if (!prefill) {
+      return;
+    }
+    name = prefill.name;
+    if (products.some((product) => product.name === prefill.product) && prefill.host !== "") {
+      setField(prefill.product, "host", prefill.host);
+      find(prefill.product, prefill.host);
+    }
+    return prefill.session ? keepSessionAlive(prefill.session) : undefined;
+  });
 
   const check = async (product: string) => {
     checking = { ...checking, [product]: true };

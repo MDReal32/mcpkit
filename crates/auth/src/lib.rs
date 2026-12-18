@@ -11,7 +11,7 @@ mod token;
 mod unix_now;
 
 pub use auth_error::AuthError;
-pub use authorization::{AuthorizationRequest, Pkce, build_authorization_request};
+pub use authorization::{AuthorizationRequest, Pkce, build_authorization_request, random_token};
 pub use credentials::{CredentialStore, SelfHostedSite, StoredClient, StoredHost};
 pub use device::{DeviceAuthorization, DeviceCode, DeviceTokenRequest, poll_device_token, request_device_code};
 pub use registration::{ClientDetails, RegisteredClient, register_client};

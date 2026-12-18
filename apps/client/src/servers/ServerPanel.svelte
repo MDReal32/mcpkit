@@ -6,6 +6,7 @@
   import { CLOUD_TAB, NEW_TAB } from "./self-hosted/const";
   import DeleteDialog from "./self-hosted/delete/DeleteDialog.svelte";
   import type { HostForm } from "./self-hosted/host-form";
+  import type { SitePrefill } from "./self-hosted/site-prefill";
   import SiteDetails from "./self-hosted/SiteDetails.svelte";
   import { siteTab } from "./self-hosted/site-tab";
   import PanelTabs from "./self-hosted/tabs/PanelTabs.svelte";
@@ -16,12 +17,13 @@
   interface Props {
     server: Server;
     site: string | null;
+    prefill: SitePrefill | null;
     onconnect: (server: Server) => void;
     onchange: () => Promise<void>;
     onerror: (error: unknown) => void;
   }
 
-  const { server, site, onconnect, onchange, onerror }: Props = $props();
+  const { server, site, prefill, onconnect, onchange, onerror }: Props = $props();
   const connected = $derived(server.state === "connected");
 
   let adding = $state(false);
@@ -37,6 +39,13 @@
     selectServer(server.name, name);
   };
 
+  $effect(() => {
+    if (prefill && server.selfHosted) {
+      adding = true;
+      showingNew = true;
+    }
+  });
+
   const startAdding = () => {
     adding = true;
     showingNew = true;
@@ -49,7 +58,7 @@
 
   const add = async (name: string, products: Record<string, HostForm>) => {
     try {
-      await addSite(server.name, name, products);
+      await addSite(server.name, name, products, prefill?.session ?? null);
       await onchange();
       adding = false;
       openSite(name);
@@ -130,7 +139,9 @@
     <dd><StateBadge state={server.state} /></dd>
   </dl>
   {:else if active === NEW_TAB && server.selfHosted}
-    <AddSiteForm server={server.name} products={server.selfHosted.products} onadd={add} />
+    {#key prefill}
+      <AddSiteForm server={server.name} products={server.selfHosted.products} {prefill} onadd={add} />
+    {/key}
   {:else if activeSite && server.selfHosted}
     {#key activeSite.name}
       <SiteDetails site={activeSite} products={server.selfHosted.products} onreplace={replace} />

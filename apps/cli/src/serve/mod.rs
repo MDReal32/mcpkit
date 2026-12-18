@@ -1,6 +1,7 @@
 mod code;
 mod gateway;
 mod local;
+mod new_site;
 mod protocol;
 mod reach;
 mod serve_error;

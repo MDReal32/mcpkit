@@ -61,7 +61,7 @@
     {/if}
     {#if selected}
       {#key selected.name}
-        <ServerPanel server={selected} site={route.site} onconnect={connect} onchange={reload} onerror={showError} />
+        <ServerPanel server={selected} site={route.site} prefill={route.prefill} onconnect={connect} onchange={reload} onerror={showError} />
       {/key}
     {/if}
   </main>

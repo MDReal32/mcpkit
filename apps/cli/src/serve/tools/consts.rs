@@ -16,7 +16,8 @@ pub const SEARCH_INTRO: &str = "Finds the tools of the servers below by running 
 such as async () => { ... }.";
 
 pub const SEARCH_API: &str = "In the code:
-- codemode.servers(): Promise<{ id: string, description: string }[]>
+- codemode.servers(): Promise<{ id: string, description: string, products?: { name: string, title: string }[] }[]>, \
+products being what a self-hosted site can be added for
 - codemode.tools(server: string): Promise<{ id: string, description: string, inputSchema: object }[]>, the tools of one \
 server, or, given the start of a tool id instead of a server (codemode.tools(\"github:list_\")), the tools whose ids \
 start with it. A server that is not connected opens its sign-in in the browser first.";
@@ -35,6 +36,11 @@ such as async () => { ... }. Find a tool's id and input schema with the search t
 pub const EXECUTE_API: &str = "In the code, besides everything the search tool offers:
 - codemode.call(id: string, args?: object): Promise<any>, runs a tool and resolves to its result (JSON text comes back \
 parsed); a tool that fails throws an Error.
+- codemode.addSite(server: string, site: { host: string, name?: string, product?: string }): Promise<{ id: string, \
+served: boolean }>, when the user asks to add their own host (such as a self-managed GitLab): opens the page's add form \
+in the browser, prefilled; the user creates and enters the token there and saves, never in the chat. Resolves to the \
+new server id (\"gitlab/company\"), and whether its tools are served yet. product is needed only when the server has \
+several.
 Chain calls, loop and filter in the code, and return only what is needed.";
 
 pub const EXECUTE_EXAMPLE: &str = "Example:

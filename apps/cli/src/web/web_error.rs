@@ -28,6 +28,8 @@ pub enum WebError {
     BadRequest(String),
     /// No self-hosted site (or product of one) has this name.
     UnknownSite(String),
+    /// No add form is open with this session id.
+    UnknownFormSession,
     /// A self-hosted host could not be reached or did not answer as expected.
     Host { host: String, reason: String },
     /// A self-hosted host did not accept the personal access token.
@@ -68,6 +70,7 @@ impl Display for WebError {
             Self::UnsupportedAuth(label) => write!(formatter, "signing in with {label} is not available yet"),
             Self::BadRequest(message) => write!(formatter, "{message}"),
             Self::UnknownSite(name) => write!(formatter, "nothing is added as {name}"),
+            Self::UnknownFormSession => write!(formatter, "this add form is not open anymore"),
             Self::Host { host, reason } => write!(formatter, "{host} could not be reached: {reason}"),
             Self::TokenRefused(host) => write!(formatter, "{host} did not accept the personal access token"),
             Self::McpTurnedOff(host) => write!(
@@ -103,6 +106,7 @@ impl Error for WebError {
             | Self::Clipboard { .. }
             | Self::BadRequest(_)
             | Self::UnknownSite(_)
+            | Self::UnknownFormSession
             | Self::Host { .. }
             | Self::TokenRefused(_)
             | Self::McpTurnedOff(_)

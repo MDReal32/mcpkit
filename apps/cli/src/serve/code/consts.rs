@@ -24,6 +24,8 @@ pub const FAILED_TOOL_TEXT: &str = "the tool failed without saying why";
 
 pub const CALLS_NOT_ALLOWED: &str = "codemode.call is only available in the execute tool";
 
+pub const ADD_SITE_NOT_ALLOWED: &str = "codemode.addSite is only available in the execute tool";
+
 /// Called with the host object; defines `codemode` and `console` and keeps the host out of the globals.
 pub const PRELUDE: &str = include_str!("prelude.js");
 
