@@ -1,43 +1,38 @@
 use serde_json::{Value, json};
 
-use super::consts::{EXECUTE_TOOL, SEARCH_TOOL};
+use super::consts::{
+    CODE_ARGUMENT, CODE_ARGUMENT_DESCRIPTION, EXECUTE_API, EXECUTE_EXAMPLE, EXECUTE_INTRO, EXECUTE_TOOL, SANDBOX_NOTE,
+    SEARCH_API, SEARCH_EXAMPLE, SEARCH_INTRO, SEARCH_TOOL, SERVERS_HEADING,
+};
 use crate::serve::Gateway;
 
-/// The `tools/list` result: the two tools, with the server names the model may use.
+/// The `tools/list` result: `search`, which only reads, and `execute`, which may change things. The search tool's
+/// description ends with the servers, so the model knows the ids to start from.
 pub fn tool_definitions(gateway: &Gateway) -> Value {
     let servers = gateway
         .servers()
         .into_iter()
-        .map(|(name, title)| format!("{name} ({title})"))
+        .map(|(name, title)| format!("- {name}: {title}"))
         .collect::<Vec<_>>()
-        .join(", ");
-    let server = json!({ "type": "string", "description": format!("The server. One of: {servers}.") });
+        .join("\n");
+    let input_schema = json!({
+        "type": "object",
+        "properties": { CODE_ARGUMENT: { "type": "string", "description": CODE_ARGUMENT_DESCRIPTION } },
+        "required": [CODE_ARGUMENT],
+    });
     json!({
         "tools": [
             {
                 "name": SEARCH_TOOL,
-                "description": "List the tools of a server, optionally only those whose name or description holds the query. When the server is not connected, the sign-in opens in the browser first.",
-                "inputSchema": {
-                    "type": "object",
-                    "properties": {
-                        "server": server,
-                        "query": { "type": "string", "description": "Text the name or description of a tool must hold." }
-                    },
-                    "required": ["server"]
-                }
+                "description": format!("{SEARCH_INTRO} {SANDBOX_NOTE}\n\n{SEARCH_API}\n\n{SEARCH_EXAMPLE}\n\n{SERVERS_HEADING}\n{servers}"),
+                "inputSchema": input_schema,
+                "annotations": { "readOnlyHint": true },
             },
             {
                 "name": EXECUTE_TOOL,
-                "description": "Call a tool of a server. When the server is not connected, the sign-in opens in the browser first.",
-                "inputSchema": {
-                    "type": "object",
-                    "properties": {
-                        "server": server,
-                        "tool": { "type": "string", "description": "The name of the tool, as search lists it." },
-                        "arguments": { "type": "object", "description": "The arguments of the tool." }
-                    },
-                    "required": ["server", "tool"]
-                }
+                "description": format!("{EXECUTE_INTRO} {SANDBOX_NOTE}\n\n{EXECUTE_API}\n\n{EXECUTE_EXAMPLE}"),
+                "inputSchema": input_schema,
+                "annotations": { "readOnlyHint": false },
             }
         ]
     })

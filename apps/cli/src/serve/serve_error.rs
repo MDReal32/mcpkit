@@ -18,8 +18,6 @@ pub enum ServeError {
         name: String,
         known: String,
     },
-    /// An argument is missing or has the wrong type.
-    Argument(&'static str),
     /// The sign-in could not be started or did not finish.
     Connect(String),
 }
@@ -33,7 +31,6 @@ impl Display for ServeError {
             Self::UnknownServer { name, known } => {
                 write!(formatter, "no server named \"{name}\"; known servers: {known}")
             }
-            Self::Argument(name) => write!(formatter, "the argument \"{name}\" is missing or has the wrong type"),
             Self::Connect(message) => write!(formatter, "{message}"),
         }
     }

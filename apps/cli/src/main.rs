@@ -7,6 +7,7 @@ mod serve;
 mod web;
 
 use std::error::Error;
+use std::rc::Rc;
 
 use clap::Parser;
 
@@ -25,7 +26,11 @@ fn main() -> Result<(), Box<dyn Error + Send + Sync>> {
         }
         Command::Serve { port } => {
             let address = format!("{WEB_HOST}:{port}");
-            run_stdio(&Gateway::new(build_web_app(&address)?, address, runtime_folder()?))
+            run_stdio(&Rc::new(Gateway::new(
+                build_web_app(&address)?,
+                address,
+                runtime_folder()?,
+            )))
         }
     }
 }
