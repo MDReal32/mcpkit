@@ -3,7 +3,8 @@ use usemcpkit_manifest::{Connect, ServerDefinition};
 
 use crate::serve::{Gateway, ServeError};
 
-/// Trades the refresh token of a saved token for a new access token and saves it.
+/// Trades the refresh token of a saved token for a new access token and saves it. The token is refreshed by the client
+/// it was issued to; a token saved before that was kept uses the client registered now.
 pub fn refresh_stored(
     gateway: &Gateway,
     definition: &ServerDefinition,
@@ -16,15 +17,20 @@ pub fn refresh_stored(
         .ok_or(AuthError::Unsupported("a refresh token"))?;
     let web = &gateway.web;
     let discovery = discover(&web.http, url)?;
-    let client = web
-        .store
-        .client(&discovery.server.issuer)?
-        .ok_or(AuthError::Unsupported("a registered client"))?;
+    let client_id = match &token.client_id {
+        Some(client_id) => client_id.clone(),
+        None => {
+            web.store
+                .client(&discovery.server.issuer)?
+                .ok_or(AuthError::Unsupported("a registered client"))?
+                .client_id
+        }
+    };
     let renewed = refresh_token(
         &web.http,
         &TokenRefresh {
             token_endpoint: &discovery.server.token_endpoint,
-            client_id: &client.client_id,
+            client_id: &client_id,
             refresh_token: refresh,
             resource: &discovery.resource,
         },
